@@ -1,7 +1,7 @@
 // お試し用の架空のデータ（実在の人の記録ではない）。実際のファイルと同じ形で作り、同じ読み込み処理を通す
 self.TL = self.TL || {};
 TL.sample = function () {
-  const Y = new Date().getFullYear() - 1, segs = [], csv = ['Timestamp,UTC,Callsign,Position,Altitude,Speed,Direction'];
+  const now = new Date(), Y = now.getFullYear() - (now.getMonth() === 11 ? 0 : 1), segs = [], csv = ['Timestamp,UTC,Callsign,Position,Altitude,Speed,Direction'];
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, iso = t => new Date(t).toISOString(), geo = p => `geo:${p[0].toFixed(6)},${p[1].toFixed(6)}`;
   const HOME = [35.690, 139.700], at = (m, d, h) => +new Date(Y, m - 1, d, h);
   const path = (t0, t1, pts) => segs.push({ startTime: iso(t0), endTime: iso(t1), timelinePath: pts.map(([t, p]) => ({ point: geo(p), durationMinutesOffsetFromStartTime: String(Math.round((t - t0) / 60000)) })) });

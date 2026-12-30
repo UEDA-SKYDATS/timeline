@@ -97,6 +97,12 @@ self.TL = self.TL || {};
     const months = Array(12).fill(0); items.forEach(x => { months[x.month] += x.km; });
     return { items, bases, months, total: items.reduce((s, x) => s + x.km, 0), km: { air: sum('air'), rail: sum('rail'), local: sum('local') }, n: { air: cnt('air'), rail: cnt('rail') } };
   };
+  // 最初に選ぶ年。年が明けたばかりで記録が少ない年は避け、記録が十分ある最新の年にする
+  TL.mainYear = function (data) {
+    const days = new Map(), add = t => { const d = new Date(t), y = d.getFullYear(); if (!days.has(y)) days.set(y, new Set()); days.get(y).add(d.getMonth() * 31 + d.getDate()); };
+    data.pts.forEach(x => add(x.t)); data.acts.forEach(x => add(x.t0)); data.visits.forEach(x => add(x.t0));
+    const ys = TL.years(data), n = y => days.get(y).size, mx = Math.max(...ys.map(n)); return ys.find(y => n(y) >= mx * .25) || ys[0];
+  };
   TL.years = function (data) {
     const c = new Map(), add = t => { const y = new Date(t).getFullYear(); c.set(y, (c.get(y) || 0) + 1); };
     data.pts.forEach(x => add(x.t)); data.acts.forEach(x => add(x.t0)); data.visits.forEach(x => add(x.t0));
