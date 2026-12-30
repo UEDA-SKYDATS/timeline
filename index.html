@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; font-src 'self' file:; img-src 'self' file: data: blob:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>旅路ムービー</title>
+<meta name="description" content="Googleマップのタイムラインとフライトの記録から、1年の移動を短い動画にします。">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar"><h1 data-t="app">旅路ムービー</h1><div class="lang" role="group" aria-label="Language / 言語"><button type="button" data-lang="ja" lang="ja">日本語</button><button type="button" data-lang="en" lang="en">English</button></div></div>
+  <p data-t="lead">Googleマップのタイムラインから、1年の移動を15秒か30秒の動画にします。</p>
+</header>
+
+<main>
+  <div class="steps">
+    <section aria-labelledby="h1">
+      <h2 id="h1" data-t="h1">ファイルを選ぶ</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="file" multiple accept=".json,.csv,.kml,.txt,application/json,text/csv,application/vnd.google-earth.kml+xml">
+        <strong data-t="drop1">タイムラインとフライトの記録を選ぶ</strong>
+        <span data-t="drop2">タイムラインはJSON、フライトはCSVかKML。まとめて選べます</span>
+      </label>
+      <p class="safe" data-t="safe">選んだファイルは端末の外に送られません。計算も動画づくりも、このブラウザの中だけで行います。</p>
+      <ul class="files" id="files"></ul>
+      <p class="msg" id="msg" role="status"></p>
+      <button type="button" class="link" id="sample" data-t="sample">架空のデータで試す</button>
+      <details class="help">
+        <summary data-t="how">ファイルの用意のしかた</summary>
+        <dl>
+          <dt>iPhone</dt><dd data-t="ios">Googleマップを開き、右上のアイコン →「設定」→「個人的なコンテンツ」→「タイムラインのデータをエクスポート」</dd>
+          <dt>Android</dt><dd data-t="and">端末の「設定」→「位置情報」→「位置情報サービス」→「タイムライン」→「タイムラインをエクスポート」</dd>
+          <dt data-t="flq">フライト（なくても作れます）</dt><dd data-t="fla">Flightradar24 の便の履歴ページから CSV か KML を保存。無い便は、タイムラインから見つけて直線に近い経路で描きます</dd>
+        </dl>
+        <p data-t="menu">メニューの名前は、アプリの版によって少し違うことがあります。</p>
+      </details>
+    </section>
+
+    <section id="s-check" hidden aria-labelledby="h2">
+      <h2 id="h2" data-t="h2">移動を確かめる</h2>
+      <div class="row"><label for="year" data-t="year">年</label><select id="year"></select></div>
+      <div class="sum" id="sum"></div>
+      <details id="d-rides">
+        <summary><span data-t="fix">飛行機と新幹線を直す</span> <span id="ridecount"></span></summary>
+        <p class="note" data-t="fixnote">位置の記録からの推定です。短い乗り継ぎは1本に数えることがあります。「分ける」で乗り継ぎにできます。</p>
+        <div id="rides"></div>
+        <form id="add" class="add">
+          <strong data-t="addh">抜けている便を足す</strong>
+          <div class="grid"><input type="datetime-local" id="a-t" required data-a="dep" aria-label="出発の日時"><select id="a-k" data-a="kind" aria-label="種類"><option value="rail" data-t="rail">新幹線</option><option value="air" data-t="plane">飛行機</option></select></div>
+          <div class="grid" id="a-rail"><select id="a-from" aria-label="乗った駅"></select><select id="a-to" aria-label="降りた駅"></select></div>
+          <div class="grid" id="a-air" hidden><input id="a-af" maxlength="3" placeholder="出発 HND" data-p="afp" data-a="af" aria-label="出発空港の3文字コード"><input id="a-at" maxlength="3" placeholder="到着 CTS" data-p="atp" data-a="at" aria-label="到着空港の3文字コード"></div>
+          <button type="submit" class="sub" data-t="add">足す</button>
+        </form>
+      </details>
+      <details id="d-bases" open>
+        <summary data-t="blur">よくいる場所をぼかす</summary>
+        <p class="note" data-t="blurnote">長くいた場所のまわりの動きを、近くの主要な駅や街の中心にまとめます。自宅や職場が地図から分からないようにするためです。</p>
+        <div id="bases"></div>
+      </details>
+    </section>
+
+    <section id="s-make" hidden aria-labelledby="h3">
+      <h2 id="h3" data-t="h3">仕上げる</h2>
+      <fieldset><legend data-t="shape">形</legend><div class="seg">
+        <label><input type="radio" name="format" value="reel" checked><span><i class="sh tall"></i><b data-t="reel">リール 9:16</b></span></label>
+        <label><input type="radio" name="format" value="square"><span><i class="sh sq"></i><b data-t="square">正方形 1:1</b></span></label></div></fieldset>
+      <fieldset><legend data-t="len">長さ</legend><div class="seg">
+        <label><input type="radio" name="sec" value="15" checked><span data-t="s15">15秒</span></label>
+        <label><input type="radio" name="sec" value="30"><span data-t="s30">30秒</span></label></div></fieldset>
+      <fieldset><legend data-t="unit">距離の単位</legend><div class="seg">
+        <label><input type="radio" name="unit" value="km" checked><span data-t="ukm">キロメートル</span></label>
+        <label><input type="radio" name="unit" value="mi"><span data-t="umi">マイル</span></label></div></fieldset>
+      <div class="field"><label for="title" data-t="title">見出し</label><input id="title" maxlength="40" autocomplete="off"></div>
+      <button type="button" class="main" id="make" data-t="make">動画を作る</button>
+      <div class="prog" id="prog" hidden><progress id="bar" max="1" value="0" data-a="prog" aria-label="動画づくりの進み具合"></progress><span id="pct"></span><button type="button" class="link" id="stop" data-t="stop">やめる</button></div>
+      <div id="done" hidden>
+        <p id="doneinfo"></p>
+        <div class="acts"><a class="main" id="save" data-t="save">保存する</a><button type="button" class="sub" id="share" hidden data-t="share">共有する</button></div>
+      </div>
+      <p class="msg" id="msg2" role="status"></p>
+    </section>
+  </div>
+
+  <aside class="view" id="view" hidden data-a="preview" aria-label="プレビュー">
+    <div class="stage" id="stage"><canvas id="cv"></canvas></div>
+    <div class="ctl"><button type="button" id="play">再生</button><input type="range" id="seek" min="0" value="0" step="1" data-a="seek" aria-label="再生位置"></div>
+  </aside>
+</main>
+
+<footer><p data-t="credit">地図 Natural Earth ／ 駅データ station_database（CC BY 4.0）／ 都市 GeoNames（CC BY 4.0）／ 空港 OurAirports</p><p><a href="https://github.com/UEDA-SKYDATS/timeline" rel="noopener">GitHub</a></p></footer>
+
+<script src="data/geo.js"></script><script src="data/lines.js"></script><script src="data/airports.js"></script><script src="data/cities.js"></script>
+<script src="vendor/mp4-muxer.js"></script>
+<script src="js/i18n.js"></script><script src="js/parse.js"></script><script src="js/classify.js"></script><script src="js/engine.js"></script><script src="js/movie.js"></script><script src="js/export.js"></script><script src="js/sample.js"></script><script src="js/app.js"></script>
+</body>
+</html>
