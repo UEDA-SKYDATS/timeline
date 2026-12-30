@@ -108,9 +108,9 @@
   let url = null, ac = null; const clearDone = () => { $('done').hidden = true; if (url) { URL.revokeObjectURL(url); url = null; } };
   // 投稿。スマホは共有画面に動画を渡す。PCのSNSは外から動画を渡せないので、保存してから投稿先を開く
   const SITE = 'https://ueda-skydats.github.io/timeline/', phone = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
-  function post(file, can, title) {
+  function post(file, can) {
     const sheet = can && phone; $('share').hidden = !sheet; $('sns').hidden = sheet; $('postnote').textContent = t(sheet ? 'notesheet' : 'notepc');
-    $('ptext').value = t('postv', title || t('titlev', S.year)) + '\n' + SITE; $('copy').textContent = t('copy');
+    $('ptext').value = t('app') + '\n' + SITE; $('copy').textContent = t('copy');
     // 文章を一緒に渡すと動画を受け取らないアプリがあるため、動画だけを渡す
     $('share').onclick = () => navigator.share({ files: [file] }).then(() => say($('msg2'), ''), e => { if (e.name !== 'AbortError') say($('msg2'), t('noshare'), true); });
   }
@@ -124,7 +124,7 @@
       const m = new TL.Movie(S.B, o), r = await TL.exportVideo(m, p => { $('bar').value = p; $('pct').textContent = Math.round(p * 100) + '%'; }, ac.signal), name = `tabiji-${S.year}-${o.format}-${o.seconds}s.${r.ext}`;
       url = URL.createObjectURL(r.blob); $('save').href = url; $('save').download = name; $('doneinfo').textContent = t('done', m.W, m.H, o.seconds, (r.blob.size / 1048576).toFixed(1)) + (r.ext === 'webm' ? t('webm') : '');
       const file = new File([r.blob], name, { type: r.blob.type }), can = navigator.canShare && navigator.canShare({ files: [file] });
-      post(file, can, o.title); $('done').hidden = false; TL.countMade(o.format, o.seconds, S.sample);
+      post(file, can); $('done').hidden = false; TL.countMade(o.format, o.seconds, S.sample);
     } catch (e) { if (e.name === 'AbortError') say($('msg2'), t('stopped')); else { console.error(e); say($('msg2'), t('failv', e.message), true); } }
     finally { $('make').disabled = false; $('prog').hidden = true; $('bar').value = 0; $('pct').textContent = ''; if (lock) lock.release().catch(() => { }); }
   };
