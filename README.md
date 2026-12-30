@@ -1,1 +1,73 @@
-# timeline
+# 旅路ムービー
+
+Googleマップのタイムラインとフライトの記録から、1年の移動を短い動画（MP4）にするWebアプリです。
+
+- 形：Instagramリール（1080×1920）／正方形（1080×1080）
+- 長さ：15秒／30秒
+- 移動を起きた順に1つの点がたどり、距離・回数・月別グラフが同時に増えていきます
+- ファイルは外部に送信しません。読み込みも動画の書き出しもブラウザの中だけで行います（`index.html` の Content-Security-Policy で外部通信も禁止しています）
+
+## 使い方
+
+ビルドは要りません。`index.html` をブラウザで開くと動きます。
+
+公開するときは GitHub Pages を使えます。リポジトリの Settings → Pages で「Deploy from a branch」を選び、ブランチと `/ (root)` を指定してください。
+
+1. タイムラインのJSONと、あればフライトのCSV・KMLをまとめて選ぶ
+2. 年、飛行機と新幹線の一覧、ぼかす場所を確かめる
+3. 形・長さ・見出しを選び「動画を作る」
+
+ファイルがなくても「架空のデータで試す」で動きを確認できます。
+
+### 対応ブラウザ
+
+動画の書き出しに WebCodecs を使います（最新の Chrome、Edge、Safari）。使えないブラウザでは画面を録画する方式に切り替わり、WebM形式になることがあります。動作確認は Chrome で行っています。
+
+## 読み込める形式
+
+| 種類 | 形式 |
+| --- | --- |
+| タイムライン | iPhoneの書き出し（配列のJSON）、Androidの書き出し（`semanticSegments`）、以前のGoogleデータエクスポート（`timelineObjects`、`Records.json`） |
+| フライトCSV | Flightradar24 の形式（`Timestamp`,`Position` など）、または時刻と `Latitude` / `Longitude` の列があるもの。時差の指定がない時刻は世界標準時として読みます |
+| フライトKML | 時刻つきの点（`Placemark` と `when`）、または `gx:Track` |
+
+## 移動の分け方
+
+- **空路**：フライトの記録があればその軌跡と距離。なければ、速さと空港からの距離で見つけ、推定の経路で描きます
+- **新幹線**：線路の近くを速く動いた区間を見つけ、前後の駅を推定します。距離は駅間の線路の長さです。一部の駅間は地図上の長さからの推計です
+- **その他**：残りの移動。Googleが記録した移動距離を使います
+
+知っておいてほしいこと：
+
+- 位置の記録からの推定なので、駅が1つずれたり、短い乗り継ぎを1本と数えたりすることがあります。画面の一覧で直せます
+- 山形・秋田新幹線の在来線区間、海外の高速鉄道は「その他」になります
+- 日付は、使っている端末の時間帯で区切ります
+
+## 位置のぼかし
+
+長くいた場所（のべ36時間以上など）のまわりを、近くの主要な駅や街の中心にまとめます。円の中心を自宅ではなく駅や街に置くので、空白の中心から自宅を逆算されにくくなります。短い滞在や、チェックを外した場所はそのまま描かれます。公開する前に動画を見て確かめてください。
+
+## 構成
+
+```
+index.html        画面
+css/style.css
+js/parse.js       ファイルの読み込み
+js/classify.js    空路・新幹線の判定
+js/engine.js      ぼかしと、時刻順の組み立て
+js/movie.js       1コマずつの描画
+js/export.js      MP4の書き出し
+js/sample.js      架空のデータ
+js/app.js         画面の動き
+data/             地図・駅・空港・都市
+fonts/ vendor/    同梱の書体とライブラリ
+```
+
+## 使っているデータとライブラリ
+
+- 地図：[Natural Earth](https://www.naturalearthdata.com/)（パブリックドメイン）
+- 駅：[station_database](https://github.com/Seo-4d696b75/station_database)（CC BY 4.0、新幹線の駅だけを抜き出し）
+- 都市：[GeoNames](https://www.geonames.org/)（CC BY 4.0、人口で絞り込み）
+- 空港：[OurAirports](https://ourairports.com/data/)（パブリックドメイン）
+- [mp4-muxer](https://github.com/Vanilagy/mp4-muxer)（MIT）
+- 書体：Manrope、Noto Sans JP（SIL Open Font License 1.1、文字を絞って同梱）
