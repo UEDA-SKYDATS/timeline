@@ -1,9 +1,13 @@
-# 旅路ムービー
+# 旅路ムービー / Journey Movie
+
+[English](#english)
 
 Googleマップのタイムラインとフライトの記録から、1年の移動を短い動画（MP4）にするWebアプリです。
 
 - 形：Instagramリール（1080×1920）／正方形（1080×1080）
 - 長さ：15秒／30秒
+- 日本語と英語、キロメートルとマイルに対応
+- 世界中の地図に対応。海外では国境・州境・湖も描き、狭い範囲では細かい地図に切り替わります
 - 移動を起きた順に1つの点がたどり、距離・回数・月別グラフが同時に増えていきます
 - ファイルは外部に送信しません。読み込みも動画の書き出しもブラウザの中だけで行います（`index.html` の Content-Security-Policy で外部通信も禁止しています）
 
@@ -41,6 +45,8 @@ Googleマップのタイムラインとフライトの記録から、1年の移�
 
 - 位置の記録からの推定なので、駅が1つずれたり、短い乗り継ぎを1本と数えたりすることがあります。画面の一覧で直せます
 - 山形・秋田新幹線の在来線区間、海外の高速鉄道は「その他」になります
+- 新幹線に乗っていない年は、動画に「新幹線」の行を出しません
+- 地球を一周する移動は、線が地図の端で切れることがあります
 - 日付は、使っている端末の時間帯で区切ります
 
 ## 位置のぼかし
@@ -57,6 +63,7 @@ js/classify.js    空路・新幹線の判定
 js/engine.js      ぼかしと、時刻順の組み立て
 js/movie.js       1コマずつの描画
 js/export.js      MP4の書き出し
+js/i18n.js        日本語と英語の文言
 js/sample.js      架空のデータ
 js/app.js         画面の動き
 data/             地図・駅・空港・都市
@@ -65,9 +72,23 @@ fonts/ vendor/    同梱の書体とライブラリ
 
 ## 使っているデータとライブラリ
 
-- 地図：[Natural Earth](https://www.naturalearthdata.com/)（パブリックドメイン）
+- 地図：[Natural Earth](https://www.naturalearthdata.com/)（パブリックドメイン）。国境の描き方もこのデータに従っており、特定の立場を示すものではありません
 - 駅：[station_database](https://github.com/Seo-4d696b75/station_database)（CC BY 4.0、新幹線の駅だけを抜き出し）
 - 都市：[GeoNames](https://www.geonames.org/)（CC BY 4.0、人口で絞り込み）
 - 空港：[OurAirports](https://ourairports.com/data/)（パブリックドメイン）
 - [mp4-muxer](https://github.com/Vanilagy/mp4-muxer)（MIT）
 - 書体：Manrope、Noto Sans JP（SIL Open Font License 1.1、文字を絞って同梱）
+
+## English
+
+Journey Movie turns your Google Maps Timeline into a 15 or 30 second MP4, as an Instagram Reel (1080×1920) or a square (1080×1080).
+
+- **Private by design.** Your files stay on your device. Reading them and making the video both happen in the browser, and the page's Content-Security-Policy blocks outside connections.
+- **Run it.** Open `index.html`. There is no build step. Use "Try it with made-up data" to see it work without your own files.
+- **Timeline files.** iPhone and Android exports, plus older Google Takeout files (`timelineObjects`, `Records.json`).
+- **Flight files (optional).** Flightradar24 CSV or KML, or any CSV with time, latitude and longitude. Times without an offset are read as UTC. Flights without a file are found in your Timeline and drawn along an estimated route.
+- **Works worldwide.** Japan's Shinkansen has its own category. High-speed trains elsewhere count as "Other".
+- **Blurring.** Places where you spent a long time are gathered into the nearest main station or city centre. Short stays are drawn as they are, so check the video before you share it.
+- **Browsers.** Current Chrome, Edge or Safari. Tested in Chrome so far.
+
+Borders follow Natural Earth and do not express a position on any dispute.

@@ -44,11 +44,11 @@ self.TL = self.TL || {};
     const acts = data.acts.filter(a => a.t0 >= y0 && a.t0 < y1 && a.km > 0);
     if (acts.length) for (const a of acts) {
       const dur = Math.max(a.t1 - a.t0, MIN), v = a.km / (dur / H), f = 1 - Math.min(1, over(a.t0, a.t1) / dur);
-      if (a.type.includes('fly') || a.km > 700 || (f < 1 && (v > 110 || a.km > 150)) || (v > 200 && a.km > 20) || f < .15) continue;
+      if (a.type.includes('fly') || a.km > 700 || (f < 1 && (v > 110 || a.km > 150)) || (v > (/train|rail/.test(a.type) ? 360 : 200) && a.km > 20) || f < .15) continue;
       const n = Math.max(1, Math.ceil(a.km / 25)); for (let i = 0; i < n; i++) INC.push([a.t0 + dur * (i + .5) / n, a.km * f / n]);
     } else for (let i = 1; i < T.length; i++) {
       const a = T[i - 1], b = T[i], d = km(a.p, b.p), v = d / Math.max((b.t - a.t) / H, 1 / 60);
-      if (d > .05 && v < 200 && !over(a.t, b.t)) INC.push([(a.t + b.t) / 2, d]);
+      if (d > .05 && v < 360 && !over(a.t, b.t)) INC.push([(a.t + b.t) / 2, d]);
     }
     INC.sort((a, b) => a[0] - b[0]);
 

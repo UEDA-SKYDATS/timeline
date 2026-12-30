@@ -86,11 +86,12 @@ self.TL = self.TL || {};
       if (h.d < 60) continue;
       const A = airport(P[h.i].p), B = airport(P[h.j].p), sa = near(P[h.i].p).d, sb = near(P[h.j].p).d;
       const lab = flying.some(a => Math.min(a.t1, h.t1) - Math.max(a.t0, h.t0) > .5 * (h.t1 - h.t0));
+      const trn = data.acts.some(a => /train|rail|driv|vehicle/.test(a.type) && Math.min(a.t1, h.t1) - Math.max(a.t0, h.t0) > .5 * (h.t1 - h.t0));
       const rt = sa < 12 && sb < 12 && h.v < 290 && TL.route(near(P[h.i].p).n, near(P[h.j].p).n);
       h.gap = h.v < 500 && h.d > 60 && h.d < 250 && sa < 12 && sb < 12 && A.d > 3 && B.d > 3 && !lab;   // 記録が途切れた新幹線
       if (h.v > 350 && h.d > 100 && !h.gap) h.k = 'air';
-      else if (h.d > 180 && h.v > 100 && A.d < 6 && B.d < 6 && (!rt || (A.d < sa + 1 && B.d < sb + 1) || (lab && (A.d < 2.5 || B.d < 2.5)))) h.k = 'air';
-      else if (h.d > 250 && h.v > 130 && !rt) h.k = 'air';
+      else if (h.d > 180 && h.v > 100 && A.d < 6 && B.d < 6 && (lab || !trn || h.v > 330 || rt) && (!rt || (A.d < sa + 1 && B.d < sb + 1) || (lab && (A.d < 2.5 || B.d < 2.5)))) h.k = 'air';
+      else if (h.d > 250 && h.v > 130 && !rt && (lab || (A.d < 15 && B.d < 15 && !trn))) h.k = 'air';
     }
     for (let a = 0; a < HP.length; a++) {                    // 機内でも測位できていた便：速いホップの連なり
       if (HP[a].k === 'log' || HP[a].v < 380 || HP[a].gap) continue;

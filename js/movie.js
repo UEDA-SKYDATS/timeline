@@ -64,7 +64,8 @@ self.TL = self.TL || {};
     }
     if (!best) { const K = Math.min((x1 - x0) / (span * cs), Kmax) * .8; best = { K, c: 1, s: 0, tx: (x0 + x1) / 2, ty: (y0 + y1) / 2, panel: lay.panels[0], deg: 0 }; }
     const { K, c, s, tx, ty } = best, raw = (a, o) => { const x = o * cs, y = -(a - lat0); return [K * (c * x - s * y) + tx, K * (s * x + c * y) + ty]; };
-    return { ...best, mid, japan, raw, wrap, P: p => raw(p[0], wrap(p[1])) };
+    const path = L => { let pv = null; return L.map(p => { let o = wrap(p[1]); if (pv != null) while (Math.abs(o - pv) > 180) o += o < pv ? 360 : -360; pv = o; return raw(p[0], o); }); };
+    return { ...best, mid, japan, raw, path, wrap, P: p => raw(p[0], wrap(p[1])) };
   }
 
   TL.Movie = function (B, opt) {
@@ -79,8 +80,8 @@ self.TL = self.TL || {};
     const IT = B.items.map(it => {
       let q = null;
       if (it.parts) { q = []; for (const [l, i, j] of it.parts) { const a = LN[l].ix[i], b = LN[l].ix[j]; q.push(...(a <= b ? LN[l].cv.slice(a, b + 1) : LN[l].cv.slice(b, a + 1).reverse())); } if (q.length < 2) q = [q[0], q[0]]; }
-      else if (it.kind === 'air') { q = gauss(it.line.map(V.P), 6, 2.6); }
-      else if (it.line) q = relax(it.line.map(px));
+      else if (it.kind === 'air') { q = gauss(V.path(it.line), 6, 2.6); }
+      else if (it.line) { const w = V.path(it.line); q = relax(it.line.map((p, i) => pins.get(p[0] + ',' + p[1]) || w[i])); };
       return { ...it, q };
     });
 
@@ -95,25 +96,25 @@ self.TL = self.TL || {};
     }
     const tot = UB[UB.length - 1] || 1, AT = [];
     { let i = 0; for (let f = 0; f < N; f++) { const u = Math.min(1, Math.max(0, (f - INTRO + 1) / RUN)) * tot; while (i < IT.length - 1 && UB[i + 1] <= u) i++; AT.push(u >= tot ? [IT.length - 1, 1] : [i, (u - UB[i]) / Math.max(1e-12, UB[i + 1] - UB[i])]); } }
-    const on = f => f >= INTRO && IT.length, KM = f => on(f) ? CK[AT[f][0]] + IT[AT[f][0]].km * AT[f][1] : 0;
+    const U = opt.unit === 'mi' ? .621371 : 1, on = f => f >= INTRO && IT.length, KM = f => on(f) ? CK[AT[f][0]] + IT[AT[f][0]].km * AT[f][1] : 0;
     const MV = f => on(f) ? CM[AT[f][0]].map((v, m) => v * (1 - AT[f][1]) + CM[AT[f][0] + 1][m] * AT[f][1]) : CM[0], MO = f => on(f) ? IT[AT[f][0]].month : -1;
     const MMAX = Math.max(1, ...B.months), passed = Array(12).fill(N); for (let f = N - 1; f >= INTRO; f--) { const m = MO(f); for (let i = 0; i < m; i++) passed[i] = f; }
-    const val = { km: f => Math.round(KM(f)), rail: f => on(f) ? CR[AT[f][0]] : 0, air: f => on(f) ? CA[AT[f][0]] : 0 }, first = {};
+    const val = { km: f => Math.round(KM(f) * U), rail: f => on(f) ? CR[AT[f][0]] : 0, air: f => on(f) ? CA[AT[f][0]] : 0 }, first = {};
     for (const k in val) { first[k] = []; for (let e = 0; e < 8; e++) { let f = 0; if (e) while (f < N && val[k](f) < 10 ** e) f++; first[k].push(f); } }
 
     // ---- 動かない背景と陸地 ----
     const base = mk(W, H), land = mk(W, H);
     { const g = base.getContext('2d'), l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, '#FFFFFF'); l.addColorStop(1, '#EFF6FA'); g.fillStyle = l; g.fillRect(0, 0, W, H); }
     { const g = land.getContext('2d'); g.fillStyle = C.land;
-      const draw = (G, offs) => {
-        for (const R of G.rings) {
-          const q = []; let pv = null;                        // 日付変更線をまたぐ輪郭は経度をつなげてから描く
-          for (let i = 0; i < R.length; i += 2) { let o = R[i] / G.q; if (pv == null) o = V.wrap(o) + V.mid; else while (Math.abs(o - pv) > 180) o += o < pv ? 360 : -360; q.push([R[i + 1] / G.q, o]); pv = o; }
-          if (Math.abs(q[q.length - 1][1] - q[0][1]) > 180) q.push([-400, pv], [-400, q[0][1]]);     // 南極
-          for (const off of offs) { g.beginPath(); q.forEach(([a, o], i) => { const p = V.raw(a, o - V.mid + off); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.fill(); }
-        }
-      };
-      if (!V.japan) draw(TL.GEO.world, [-360, 0, 360]); draw(TL.GEO.japan, [0]); }
+      // 日付変更線をまたぐ輪郭は経度をつなげてから描く
+      const trace = (Q, R, off, shut) => { let pv = null, o0 = 0; g.beginPath(); for (let i = 0; i < R.length; i += 2) { let o = R[i] / Q; if (pv == null) o0 = o = V.wrap(o) + V.mid; else while (Math.abs(o - pv) > 180) o += o < pv ? 360 : -360; const p = V.raw(R[i + 1] / Q, o - V.mid + off); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); pv = o; } if (shut) { if (Math.abs(pv - o0) > 180) for (const o of [pv, o0]) { const p = V.raw(-400, o - V.mid + off); g.lineTo(p[0], p[1]); } g.closePath(); } };
+      const fill = (G, k, offs) => { for (const R of G[k] || []) for (const off of offs) { trace(G.q, R, off, true); g.fill(); } }, all = [-360, 0, 360];
+      if (V.japan) fill(TL.GEO.japan, 'rings', [0]);
+      else {
+        const D = V.K > 45 && TL.GEO.detail, G = D || TL.GEO.world; fill(G, 'rings', all); if (!D) fill(TL.GEO.japan, 'rings', all);
+        g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; fill(G, 'water', all); g.globalCompositeOperation = 'source-over';
+        for (const [k, w, a] of [['state', 1.4, V.K > 11 ? .75 : 0], ['border', V.K > 11 ? 3 : 1.8, 1]]) if (a) { g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = w; g.lineJoin = 'round'; for (const R of G[k]) for (const off of all) { trace(G.q, R, off, false); g.stroke(); } }
+      } }
     const LY = { local: mk(W, H), air: mk(W, H), rail: mk(W, H) };
     const poly = (g, q, i = 0, j = q.length) => { if (j - i < 2) return false; g.beginPath(); g.moveTo(q[i][0], q[i][1]); for (let k = i + 1; k < j; k++) g.lineTo(q[k][0], q[k][1]); return true; };
     const pen = (g, col, w) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; };
@@ -148,7 +149,7 @@ self.TL = self.TL || {};
     // ガラスのパネル。別のキャンバスに描いてからまとめて重ねる
     const small = mk(Math.ceil((GW + 80) / 14), Math.ceil((GH + 80) / 14)), pan = mk(GW + 160, GH + 160), shade = mk(GW + 160, GH + 160);
     { const g = shade.getContext('2d'); g.shadowColor = rgba(C.navy, .16); g.shadowBlur = 56; g.shadowOffsetY = 20; g.fillStyle = '#fff'; rr(g, 86, 86, GW - 12, GH - 12, 26); g.fill(); g.shadowColor = 'transparent'; g.globalCompositeOperation = 'destination-out'; rr(g, 80, 80, GW, GH, 28); g.fill(); }
-    const kinds = [['空路', 'air'], ['新幹線', 'rail'], ['その他', 'local']];
+    const kinds = ['air', 'rail', 'local'].filter(k => k !== 'rail' || B.n.rail).map(k => [opt.labels[k], k]), two = kinds.length < 3;   // 新幹線に乗っていなければ行を出さない
     function panel(o, cvs, fr) {
       const a = ap(fr, 18, 26); if (a <= 0) return; const y0 = Math.round(GY + 30 * (1 - a)), s = small.getContext('2d'), g = pan.getContext('2d');
       s.imageSmoothingQuality = 'high'; s.drawImage(cvs, GX - 40, y0 - 40, GW + 80, GH + 80, 0, 0, small.width, small.height);
@@ -156,7 +157,7 @@ self.TL = self.TL || {};
       g.save(); rr(g, GX, y0, GW, GH, 28); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(small, GX - 40, y0 - 40, GW + 80, GH + 80); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(GX, y0, GW, GH); g.restore();
       const ed = g.createLinearGradient(GX, y0, GX + GW, y0 + GH); ed.addColorStop(0, '#fff'); ed.addColorStop(1, C.line); rr(g, GX + .75, y0 + .75, GW - 1.5, GH - 1.5, 27); g.strokeStyle = ed; g.lineWidth = 1.5; g.stroke();
       let L = GX + (reel ? 30 : 32), R = reel ? GX + GW - 30 : GX + 258;
-      kinds.forEach(([lab, k], i) => { const b = ap(fr, 22 + i * 4, 22), y = y0 + (reel ? 62 + i * 68 : 63 + i * 54); if (b <= 0) return; g.globalAlpha = b; g.fillStyle = COL[k]; dot(g, L + 7, y - 10, 7.2); g.fill(); text(g, lab, L + 30, y, reel ? 28 : 29, C.navy, JP, 500, 'l', .04); if (val[k]) roll(g, k, fr, R, y + 3, 42, 800, -.03, 'r'); g.globalAlpha = 1; });
+      kinds.forEach(([lab, k], i) => { const b = ap(fr, 22 + i * 4, 22), y = y0 + (reel ? (two ? 86 : 62) + i * (two ? 88 : 68) : (two ? 86 : 63) + i * (two ? 62 : 54)); if (b <= 0) return; g.globalAlpha = b; g.fillStyle = COL[k]; dot(g, L + 7, y - 10, 7.2); g.fill(); /^[\x20-\x7e]+$/.test(lab) ? text(g, lab, L + 30, y, reel ? 27 : 28, C.navy, NUM, 600) : text(g, lab, L + 30, y, reel ? 28 : 29, C.navy, JP, 500, 'l', .04); if (val[k]) roll(g, k, fr, R, y + 3, 42, 800, -.03, 'r'); g.globalAlpha = 1; });
       g.fillStyle = C.line; if (reel) g.fillRect(L, y0 + 236, R - L, 1.5); else { g.fillRect(GX + 286, y0 + 32, 1.5, GH - 64); L = GX + 316; R = GX + GW - 32; }
       const bot = y0 + GH - (reel ? 70 : 62), bw = reel ? 13 : 12, st = (R - L - bw) / 11, m = MO(fr), mv = MV(fr);
       for (let i = 0; i < 12; i++) {
@@ -186,12 +187,14 @@ self.TL = self.TL || {};
         const fo = done ? 1 - ap(fr, INTRO + RUN + 6, 24) : 1;  // 最後は点を消し、いまいる場所を残さない
         if (hp && fo > 0) { o.fillStyle = rgba(C.sky, .22 * fo); dot(o, hp[0], hp[1], 19); o.fill(); o.fillStyle = `rgba(255,255,255,${fo})`; dot(o, hp[0], hp[1], 8); o.fill(); pen(o, rgba(C.navy, fo), 3.6); o.stroke(); }
       }
-      let x = lay.X; const fitw = title.length > 24 ? 24 / title.length : 1;
+      let x = lay.X; const chf = (ch, sz) => /[\x20-\x7e]/.test(ch) ? `700 ${sz}px ${NUM}` : `500 ${sz}px ${JP}`, tl = title.reduce((s, ch) => { o.font = chf(ch, 34); return s + tw(o, ch) + 4; }, 0), fitw = Math.min(1, (W - lay.X * 2) / Math.max(tl, 1));
       title.forEach((ch, i) => { const lat = /[\x20-\x7e]/.test(ch), sz = (lat ? 34 : 32) * fitw, a = ap(fr, 5 + i * Math.min(2, 14 / title.length), 22); o.font = lat ? `700 ${sz}px ${NUM}` : `500 ${sz}px ${JP}`; const w = tw(o, ch); if (a > 0) { o.globalAlpha = a; o.fillStyle = C.dull; o.fillText(ch, x, lay.titleY + 18 * (1 - a)); o.globalAlpha = 1; } x += w + (lat ? 1.5 : 4) + (lat && title[i + 1] && !/[\x20-\x7e]/.test(title[i + 1]) ? 5 : 0); });
-      const a = ap(fr, 14, 24); if (a > 0) { o.globalAlpha = a; const y = lay.numY + 26 * (1 - a), w = roll(o, 'km', fr, lay.X - 7, y, lay.num, 800, -.055, 'l', true); text(o, 'km', lay.X - 7 + w + 16, y, 39, C.sub, NUM, 600); o.globalAlpha = 1; }
+      const a = ap(fr, 14, 24); if (a > 0) { o.globalAlpha = a; const y = lay.numY + 26 * (1 - a), w = roll(o, 'km', fr, lay.X - 7, y, lay.num, 800, -.055, 'l', true); text(o, opt.unit === 'mi' ? 'mi' : 'km', lay.X - 7 + w + 16, y, 39, C.sub, NUM, 600); o.globalAlpha = 1; }
       panel(o, cvs, fr); return cvs;
     }
     return { W, H, N, FPS, INTRO, RUN, canvas: cvs, draw, view: V, KM, val, MV };
   };
+  // 狭い範囲を大きく映すときだけ、細かい地図を読み込む
+  let dl = null; TL.loadDetail = () => dl || (dl = new Promise((ok, ng) => { const e = document.createElement('script'); e.src = 'data/geo-detail.js'; e.onload = ok; e.onerror = () => { dl = null; ng(new Error('map')); }; document.head.append(e); }));
   TL.loadFonts = () => Promise.all([`600 40px ${NUM}`, `700 40px ${NUM}`, `800 40px ${NUM}`].map(f => document.fonts.load(f, '0123')).concat(document.fonts.load('500 32px "Noto JP Sub"', '年の旅路空路新幹線'))).catch(() => { });
 })(self.TL);

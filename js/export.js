@@ -16,7 +16,7 @@ self.TL = self.TL || {};
     enc.configure(cfg);
     try {
       for (let f = 0; f < mv.N; f++) {
-        if (signal.aborted) throw new DOMException('中止しました', 'AbortError'); if (err) throw err;
+        if (signal.aborted) throw new DOMException('aborted', 'AbortError'); if (err) throw err;
         const v = new VideoFrame(mv.draw(f), { timestamp: Math.round(f * 1e6 / mv.FPS), duration: Math.round(1e6 / mv.FPS) });
         enc.encode(v, { keyFrame: f % (mv.FPS * 2) === 0 }); v.close();
         while (enc.encodeQueueSize > 4 && !err) await new Promise(r => setTimeout(r, 4));
@@ -29,11 +29,11 @@ self.TL = self.TL || {};
   // WebCodecs が使えないブラウザ向け。実時間で録画する
   async function record(mv, tick, signal) {
     const type = ['video/mp4;codecs=avc1.640028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => self.MediaRecorder && MediaRecorder.isTypeSupported(t));
-    if (!type) throw new Error('このブラウザでは動画を書き出せません。最新の Chrome、Edge、Safari をお使いください');
+    if (!type) throw new Error(TL.t('e_enc'));
     mv.draw(0); const st = mv.canvas.captureStream(mv.FPS), rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 14e6 }), parts = [];
     rec.ondataavailable = e => e.data.size && parts.push(e.data); const end = new Promise(r => { rec.onstop = r; }); rec.start(500);
     const t0 = performance.now();
-    await new Promise((ok, ng) => { const step = () => { if (signal.aborted) return ng(new DOMException('中止しました', 'AbortError')); const f = (performance.now() - t0) / 1000 * mv.FPS; mv.draw(f); tick(Math.min(1, f / mv.N)); f >= mv.N ? ok() : requestAnimationFrame(step); }; step(); }).finally(() => { if (rec.state !== 'inactive') rec.stop(); });
+    await new Promise((ok, ng) => { const step = () => { if (signal.aborted) return ng(new DOMException('aborted', 'AbortError')); const f = (performance.now() - t0) / 1000 * mv.FPS; mv.draw(f); tick(Math.min(1, f / mv.N)); f >= mv.N ? ok() : requestAnimationFrame(step); }; step(); }).finally(() => { if (rec.state !== 'inactive') rec.stop(); });
     await end; return { blob: new Blob(parts, { type: type.split(';')[0] }), ext: type.includes('mp4') ? 'mp4' : 'webm' };
   }
   TL.exportVideo = async (mv, tick, signal) => { const cfg = await pick(mv.W, mv.H, mv.FPS); return cfg ? encode(mv, cfg, tick, signal) : record(mv, tick, signal); };

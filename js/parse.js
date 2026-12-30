@@ -50,8 +50,8 @@ self.TL = self.TL || {};
       }
     } else if (json && json.locations) {                     // Records.json
       for (const q of json.locations) pt(ms(q.timestamp ?? q.timestampMs), pos(q));
-    } else throw new Error('Googleマップのタイムラインとして読めませんでした');
-    if (!pts.length && !acts.length && !visits.length) throw new Error('位置の記録が入っていません');
+    } else throw new Error(TL.t('e_tl'));
+    if (!pts.length && !acts.length && !visits.length) throw new Error(TL.t('e_empty'));
     return { pts, acts, visits };
   };
 
@@ -85,7 +85,7 @@ self.TL = self.TL || {};
     const col = (...n) => h.findIndex(x => n.includes(x));
     const it = col('timestamp', 'time', 'datetime', 'date_time', 'utc', '時刻', '日時'), ip = col('position', 'latlng', 'coordinates');
     const ia = col('latitude', 'lat', '緯度'), io = col('longitude', 'lon', 'lng', 'long', '経度'), ic = col('callsign', 'flight', 'flight_number', '便名');
-    if (it < 0 || (ip < 0 && (ia < 0 || io < 0))) throw new Error('時刻と位置の列が見つかりません（Timestamp と Position、または Latitude / Longitude が必要です）');
+    if (it < 0 || (ip < 0 && (ia < 0 || io < 0))) throw new Error(TL.t('e_csv'));
     return rows.slice(1).map(r => ({ t: when(r[it]), p: ip >= 0 ? pos(r[ip]) : ok([parseFloat(r[ia]), parseFloat(r[io])]), name: ic >= 0 ? (r[ic] || '').trim() : '' })).filter(x => x.t != null && x.p);
   }
   // XMLパーサーに頼らず必要なタグだけ拾う（巨大な説明文が入っていても速い）
@@ -103,7 +103,7 @@ self.TL = self.TL || {};
       if (w && c) out.push({ t: when(w[1]), p: ll(c[1]), name });
     }
     const r = out.filter(x => x.t != null && x.p);
-    if (!r.length) throw new Error('時刻つきの位置が入っていないKMLです');
+    if (!r.length) throw new Error(TL.t('e_kml'));
     return r;
   }
   // 1ファイルに複数の便が入っていても、便名か2時間以上の空きで分ける
@@ -123,7 +123,7 @@ self.TL = self.TL || {};
       for (const x of a) { const l = cur[cur.length - 1], gap = l ? x.t - l.t : 0; if (gap > 12 * 3600e3 || (gap > 2 * 3600e3 && TL.km(x.p, l.p) < 100)) flush(); cur.push(x); }
       flush();
     }
-    if (!out.length) throw new Error('フライトの軌跡が見つかりませんでした');
+    if (!out.length) throw new Error(TL.t('e_fl'));
     return out;
   };
 })(self.TL);
