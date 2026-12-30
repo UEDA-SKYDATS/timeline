@@ -9,7 +9,7 @@ Googleマップのタイムラインとフライトの記録から、1年の移�
 - 日本語と英語、キロメートルとマイルに対応
 - 世界中の地図に対応。海外では国境・州境・湖も描き、狭い範囲では細かい地図に切り替わります
 - 移動を起きた順に1つの点がたどり、距離・回数・月別グラフが同時に増えていきます
-- 選んだファイルは外部に送信しません。読み込みも動画の書き出しもブラウザの中だけで行います。外部との通信は、閲覧数の計測（Cloudflare Web Analytics）だけを `index.html` の Content-Security-Policy で許可しています
+- 選んだファイルは外部に送信しません。読み込みも動画の書き出しもブラウザの中だけで行います。外部との通信は、閲覧数と動画の作成回数の計測（Cloudflare Web Analytics）だけを `index.html` の Content-Security-Policy で許可しています
 
 ## 使い方
 
@@ -67,6 +67,7 @@ js/i18n.js        日本語と英語の文言
 js/sample.js      架空のデータ
 js/app.js         画面の動き
 js/analytics.js   閲覧数の計測。複製して使うときは TOKEN と HOST を自分のものに変えるか、TOKEN を空にする
+made/             動画の作成回数を数えるための空ページ
 data/             地図・駅・空港・都市
 fonts/ vendor/    同梱の書体とライブラリ
 ```
@@ -84,7 +85,7 @@ fonts/ vendor/    同梱の書体とライブラリ
 
 Journey Movie turns your Google Maps Timeline into a 15 or 30 second MP4, as an Instagram Reel (1080×1920) or a square (1080×1080).
 
-- **Private by design.** Your files stay on your device. Reading them and making the video both happen in the browser, and the page's Content-Security-Policy blocks all outside connections except page-view analytics (Cloudflare Web Analytics, no cookies).
+- **Private by design.** Your files stay on your device. Reading them and making the video both happen in the browser, and the page's Content-Security-Policy blocks all outside connections except usage analytics: page views and the number of videos made (Cloudflare Web Analytics, no cookies).
 - **Run it.** Open `index.html`. There is no build step. Use "Try it with made-up data" to see it work without your own files.
 - **Timeline files.** iPhone and Android exports, plus older Google Takeout files (`timelineObjects`, `Records.json`).
 - **Flight files (optional).** Flightradar24 CSV or KML, or any CSV with time, latitude and longitude. Times without an offset are read as UTC. Flights without a file are found in your Timeline and drawn along an estimated route.

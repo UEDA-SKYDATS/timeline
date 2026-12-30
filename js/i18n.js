@@ -30,7 +30,7 @@ self.TL = self.TL || {};
     make: ['動画を作る', 'Make the video'], stop: ['やめる', 'Cancel'], save: ['保存する', 'Save'], share: ['共有する', 'Share'], play: ['再生', 'Play'], pause: ['停止', 'Pause'], seek: ['再生位置', 'Playback position'], preview: ['プレビュー', 'Preview'], prog: ['動画づくりの進み具合', 'Video progress'],
     air: ['空路', 'Flights'], local: ['その他', 'Other'], times: [n => n + '回', (n, k) => k === 'air' ? `${n} flight${n === 1 ? '' : 's'}` : `${n} ride${n === 1 ? '' : 's'}`],
     credit: ['地図 Natural Earth ／ 駅データ station_database（CC BY 4.0）／ 都市 GeoNames（CC BY 4.0）／ 空港 OurAirports', 'Map: Natural Earth. Stations: station_database (CC BY 4.0). Cities: GeoNames (CC BY 4.0). Airports: OurAirports.'],
-    stats: ['利用状況を知るため、Cloudflare Web Analytics で閲覧数、国、端末の種類、参照元、表示の速さを計測しています。Cookieは使いません。選んだファイルや移動の内容は送りません。', 'To see how the site is used, Cloudflare Web Analytics measures page views, country, device type, referring site and loading speed. It sets no cookies. Your files and trips are never sent.'],
+    stats: ['利用状況を知るため、Cloudflare Web Analytics で閲覧数、国、端末の種類、参照元、表示の速さと、動画が作られた回数（形と長さ）を計測しています。Cookieは使いません。選んだファイルや移動の内容は送りません。', 'To see how the site is used, Cloudflare Web Analytics measures page views, country, device type, referring site, loading speed and how many videos are made (shape and length). It sets no cookies. Your files and trips are never sent.'],
     reading: ['読み込んでいます…', 'Reading…'], working: ['移動を調べています…', 'Looking for trips…'],
     tlok: [n => `タイムライン ${n}件`, n => `Timeline, ${n} records`], flok: [n => `フライト ${n}便`, n => `${n} flight${n === 1 ? '' : 's'}`], dup: ['読み込み済みの便です', 'Already added'],
     need: ['タイムラインのJSONを選んでください。', 'Choose your Timeline JSON file.'], next: ['続けて、タイムラインのJSONを選んでください。', 'Now choose your Timeline JSON file.'],
