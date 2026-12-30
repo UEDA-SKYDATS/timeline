@@ -27,7 +27,7 @@
   function merged() { const cat = k => S.tl.length === 1 ? S.tl[0][k] : S.tl.flatMap(d => d[k]); return { pts: cat('pts'), acts: cat('acts'), visits: cat('visits') }; }
   function analyze() {
     S.data = merged(); const ys = TL.years(S.data); if (!ys.length) throw new Error(t('e_date'));
-    if (!ys.includes(S.year)) S.year = ys[0];
+    if (!ys.includes(S.year)) S.year = TL.mainYear(S.data);
     S.years = ys; drawYears();
     S.det = TL.detect(S.data, S.fl); S.rides = S.det.rides.map(r => ({ ...r })); setYear();
     for (const i of ['s-check', 's-make', 'view']) $(i).hidden = false;
@@ -110,7 +110,7 @@
   const SITE = 'https://ueda-skydats.github.io/timeline/', phone = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform || ''));
   function post(file, can) {
     const sheet = can && phone; $('share').hidden = !sheet; $('sns').hidden = sheet; $('postnote').textContent = t(sheet ? 'notesheet' : 'notepc');
-    $('ptext').value = t('app') + '\n' + SITE; $('copy').textContent = t('copy');
+    $('ptext').value = t('tag') + '\n' + SITE; $('copy').textContent = t('copy');
     // 文章を一緒に渡すと動画を受け取らないアプリがあるため、動画だけを渡す
     $('share').onclick = () => navigator.share({ files: [file] }).then(() => say($('msg2'), ''), e => { if (e.name !== 'AbortError') say($('msg2'), t('noshare'), true); });
   }

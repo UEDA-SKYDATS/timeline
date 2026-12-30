@@ -30,7 +30,7 @@ self.TL = self.TL || {};
     make: ['動画を作る', 'Make the video'], stop: ['やめる', 'Cancel'], save: ['保存する', 'Save'], post: ['SNSに投稿', 'Post it'], sharev: ['アプリを選んで投稿', 'Choose an app to post'],
     notesheet: ['開いた画面で X、Instagram、Facebook などを選んでください。投稿文は自動では入らないので、先にコピーしておくと貼り付けられます。', 'Pick X, Instagram, Facebook or another app on the next screen. The text is not added for you, so copy it first and paste it in.'],
     notepc: ['ボタンを押すと、動画を保存してから投稿先のサイトを開きます。開いた画面で、保存した動画を選んでください。Xには投稿文が入った状態で開きます。', 'Each button saves the video and opens the site. Add the saved video there. X opens with your text filled in.'],
-    ptext: ['投稿文', 'Post text'], copy: ['投稿文をコピー', 'Copy text'], copied: ['コピーしました', 'Copied'], nocopy: ['コピーできませんでした。投稿文を長押しして選んでください。', 'Copying failed. Select the text and copy it yourself.'],
+    tag: ['#旅路ムービー', '#JourneyMovie'], ptext: ['投稿文', 'Post text'], copy: ['投稿文をコピー', 'Copy text'], copied: ['コピーしました', 'Copied'], nocopy: ['コピーできませんでした。投稿文を長押しして選んでください。', 'Copying failed. Select the text and copy it yourself.'],
     noshare: ['共有の画面を開けませんでした。「保存する」で保存してから、アプリで投稿してください。', 'The share screen did not open. Save the video, then post it from the app.'], play: ['再生', 'Play'], pause: ['停止', 'Pause'], seek: ['再生位置', 'Playback position'], preview: ['プレビュー', 'Preview'], prog: ['動画づくりの進み具合', 'Video progress'],
     air: ['空路', 'Flights'], local: ['その他', 'Other'], times: [n => n + '回', (n, k) => k === 'air' ? `${n} flight${n === 1 ? '' : 's'}` : `${n} ride${n === 1 ? '' : 's'}`],
     credit: ['地図 Natural Earth ／ 駅データ station_database（CC BY 4.0）／ 都市 GeoNames（CC BY 4.0）／ 空港 OurAirports', 'Map: Natural Earth. Stations: station_database (CC BY 4.0). Cities: GeoNames (CC BY 4.0). Airports: OurAirports.'],
