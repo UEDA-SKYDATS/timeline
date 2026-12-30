@@ -9,7 +9,8 @@ self.TL = self.TL || {};
   function rep(p) {
     let big = null, nr = null, nd = Infinity;
     for (const c of PL) { if (Math.abs(c[1] - p[0]) > 3) continue; const d = km(p, [c[1], c[2]]); if (d < 25 && (!big || c[3] > big[3])) big = c; if (d < nd) { nd = d; nr = c; } }
-    const c = big || (nd < 60 ? nr : null);
+    // 円の半径は最大45km。遠い街を中心にすると長くいた場所が円の外に出るため、余裕を10km見て35kmまでにする
+    const c = big || (nd < 35 ? nr : null);
     // 近くに都市がなければ、おおまかな格子の中心に丸める（海外の名称は英語）
     return c ? { name: c[0], p: [c[1], c[2]] } : { name: '', p: [Math.round(p[0] * 4) / 4, Math.round(p[1] * 4) / 4] };
   }
