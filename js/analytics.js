@@ -2,7 +2,7 @@
 // トークンが空のとき、または公開サイト以外で開いたときは、何も読み込まない
 self.TL = self.TL || {};
 (function (TL) {
-  const TOKEN = '', HOST = 'ueda-skydats.github.io';
+  const TOKEN = '17d664b582c34bf89ad4f045b419ced4', HOST = 'ueda-skydats.github.io';
   if (!TOKEN || location.hostname !== HOST) return;
   const s = document.createElement('script');
   s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
