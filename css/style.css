@@ -75,6 +75,8 @@ legend,.field label{padding:0;margin-bottom:8px;display:block;color:var(--dull);
 progress{flex:1;height:8px;accent-color:var(--sky)}
 #pct{font-size:14px;min-width:3em;text-align:right}
 .acts{display:grid;gap:8px}
+#post{margin-top:28px}h3{font-size:16px;font-weight:500;margin:0 0 12px}.wide{width:100%}.sns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sns .sub{padding:0 6px;font-size:15px}
+.ptx{display:block;color:var(--dull);font-size:14px;margin:0 0 8px}textarea{font:inherit;color:inherit;width:100%;border:1px solid #A8BFCF;border-radius:12px;padding:10px 12px;background:#fff;resize:vertical}textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .view{position:sticky;top:24px}
 .stage{display:flex;justify-content:center}
 .stage canvas{display:block;max-width:100%;max-height:calc(100vh - 130px);border-radius:20px;box-shadow:0 16px 48px rgba(14,34,51,.12);background:#fff}
