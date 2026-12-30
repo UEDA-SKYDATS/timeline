@@ -92,10 +92,11 @@
   };
 
   // ---- 操作 ----
-  $('file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) take(f); };
+  const own = f => { if (S.sample) { S.tl = []; S.fl = []; S.files = []; S.sample = false; } take(f); };   // 架空のデータと自分のデータを混ぜない
+  $('file').onchange = e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) own(f); };
   const dz = $('drop'); for (const n of ['dragover', 'dragenter']) dz.addEventListener(n, e => { e.preventDefault(); dz.classList.add('over'); }); dz.addEventListener('dragleave', () => dz.classList.remove('over'));
-  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); if (e.dataTransfer.files.length) take([...e.dataTransfer.files]); });
-  $('sample').onclick = () => { S.tl = []; S.fl = []; S.files = []; const s = TL.sample(); take([{ name: 'sample-timeline.json', text: JSON.stringify(s.timeline) }, { name: 'sample-flights.csv', text: s.csv }]); };
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); if (e.dataTransfer.files.length) own([...e.dataTransfer.files]); });
+  $('sample').onclick = () => { S.tl = []; S.fl = []; S.files = []; S.sample = true; const s = TL.sample(); take([{ name: 'sample-timeline.json', text: JSON.stringify(s.timeline) }, { name: 'sample-flights.csv', text: s.csv }]); };
   $('year').onchange = e => { S.year = +e.target.value; stop(); setYear(); };
   document.querySelectorAll('input[name=format],input[name=sec]').forEach(x => { x.onchange = () => { stop(); movie(); }; });
   document.querySelectorAll('input[name=unit]').forEach(x => { x.onchange = () => { stop(); drawRides(); rebuild(); }; });
@@ -112,7 +113,7 @@
     try {
       const m = new TL.Movie(S.B, o), r = await TL.exportVideo(m, p => { $('bar').value = p; $('pct').textContent = Math.round(p * 100) + '%'; }, ac.signal), name = `tabiji-${S.year}-${o.format}-${o.seconds}s.${r.ext}`;
       url = URL.createObjectURL(r.blob); $('save').href = url; $('save').download = name; $('doneinfo').textContent = t('done', m.W, m.H, o.seconds, (r.blob.size / 1048576).toFixed(1)) + (r.ext === 'webm' ? t('webm') : '');
-      const file = new File([r.blob], name, { type: r.blob.type }), can = navigator.canShare && navigator.canShare({ files: [file] }); $('share').hidden = !can; $('share').onclick = () => navigator.share({ files: [file] }).catch(() => { }); $('done').hidden = false;
+      const file = new File([r.blob], name, { type: r.blob.type }), can = navigator.canShare && navigator.canShare({ files: [file] }); $('share').hidden = !can; $('share').onclick = () => navigator.share({ files: [file] }).catch(() => { }); $('done').hidden = false; TL.countMade(o.format, o.seconds, S.sample);
     } catch (e) { if (e.name === 'AbortError') say($('msg2'), t('stopped')); else { console.error(e); say($('msg2'), t('failv', e.message), true); } }
     finally { $('make').disabled = false; $('prog').hidden = true; $('bar').value = 0; $('pct').textContent = ''; if (lock) lock.release().catch(() => { }); }
   };
