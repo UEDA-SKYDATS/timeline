@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' file: 'unsafe-inline'; font-src 'self' file:; img-src 'self' file: data: blob:; media-src blob:; frame-src 'self'; connect-src https://cloudflareinsights.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file: https://static.cloudflareinsights.com/beacon.min.js; style-src 'self' file: 'unsafe-inline'; font-src 'self' file:; img-src 'self' file: data: blob:; media-src 'self' file: blob:; frame-src 'self'; connect-src https://cloudflareinsights.com; form-action 'none'; base-uri 'none'">
 <title>旅路ムービー</title>
 <meta name="description" content="Googleマップのタイムラインとフライトの記録から、1年の移動を短い動画にします。">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -92,6 +92,13 @@
     </section>
   </div>
 
+  <aside class="demo" id="demo" aria-labelledby="demo-h">
+    <h2 id="demo-h" data-t="demoh">こんな動画が作れます</h2>
+    <div class="clip"><video id="clip" width="720" height="720" muted loop playsinline preload="none" data-a="demoa" aria-label="架空のデータで作った動画の例"></video><button type="button" id="clip-btn">再生</button></div>
+    <p data-t="demop">1年のふりかえりに。できた動画は保存して、InstagramやXに投稿できます。</p>
+    <p class="note" data-t="demon">架空のデータで作った15秒の例です。</p>
+  </aside>
+
   <aside class="view" id="view" hidden data-a="preview" aria-label="プレビュー">
     <div class="stage" id="stage"><canvas id="cv"></canvas></div>
     <div class="ctl"><button type="button" id="play">再生</button><input type="range" id="seek" min="0" value="0" step="1" data-a="seek" aria-label="再生位置"></div>
@@ -102,6 +109,6 @@
 
 <script src="data/geo.js"></script><script src="data/lines.js"></script><script src="data/airports.js"></script><script src="data/cities.js"></script>
 <script src="vendor/mp4-muxer.js"></script>
-<script src="js/i18n.js"></script><script src="js/parse.js"></script><script src="js/classify.js"></script><script src="js/engine.js"></script><script src="js/movie.js"></script><script src="js/export.js"></script><script src="js/sample.js"></script><script src="js/app.js"></script><script src="js/analytics.js"></script>
+<script src="js/i18n.js"></script><script src="js/parse.js"></script><script src="js/classify.js"></script><script src="js/engine.js"></script><script src="js/movie.js"></script><script src="js/export.js"></script><script src="js/sample.js"></script><script src="js/demo.js"></script><script src="js/app.js"></script><script src="js/analytics.js"></script>
 </body>
 </html>

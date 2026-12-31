@@ -4,6 +4,9 @@ self.TL = self.TL || {};
   const T = {
     app: ['旅路ムービー', 'Journey Movie'],
     lead: ['Googleマップのタイムラインから、1年の移動を15秒か30秒の動画にします。', 'Turn a year of your Google Maps Timeline into a 15 or 30 second video.'],
+    demoh: ['こんな動画が作れます', 'Make a video like this'], demoa: ['架空のデータで作った動画の例', 'Example video made with made-up data'],
+    demop: ['1年のふりかえりに。できた動画は保存して、InstagramやXに投稿できます。', 'Look back on your year. Save the video, then post it to Instagram or X.'],
+    demon: ['架空のデータで作った15秒の例です。', 'A 15 second example made with made-up data.'],
     h1: ['ファイルを選ぶ', 'Choose your files'], h2: ['移動を確かめる', 'Check your trips'], h3: ['仕上げる', 'Finish'],
     drop1: ['タイムラインとフライトの記録を選ぶ', 'Choose Timeline and flight files'],
     drop2: ['タイムラインはJSON、フライトはCSVかKML。まとめて選べます', 'Timeline as JSON, flights as CSV or KML. You can pick them all at once'],
