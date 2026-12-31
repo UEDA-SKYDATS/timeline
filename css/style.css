@@ -77,7 +77,10 @@ progress{flex:1;height:8px;accent-color:var(--sky)}
 .acts{display:grid;gap:8px}
 #post{margin-top:28px}h3{font-size:16px;font-weight:500;margin:0 0 12px}.wide{width:100%}.sns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sns .sub{padding:0 6px;font-size:15px}
 .ptx{display:block;color:var(--dull);font-size:14px;margin:0 0 8px}textarea{font:inherit;color:inherit;width:100%;border:1px solid #A8BFCF;border-radius:12px;padding:10px 12px;background:#fff;resize:vertical}textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.view{position:sticky;top:24px}
+.view,.demo{position:sticky;top:24px}
+.demo h2{margin-bottom:12px}.demo p{margin:12px 0 0}.demo .note{margin-top:4px}
+.clip{position:relative}.clip video{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:20px;box-shadow:0 16px 48px rgba(14,34,51,.12);background:#fff}
+.clip button{position:absolute;left:12px;bottom:12px;min-width:64px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.9);font-size:14px;cursor:pointer}
 .stage{display:flex;justify-content:center}
 .stage canvas{display:block;max-width:100%;max-height:calc(100vh - 130px);border-radius:20px;box-shadow:0 16px 48px rgba(14,34,51,.12);background:#fff}
 .ctl{display:flex;gap:12px;align-items:center;margin-top:12px}
@@ -85,5 +88,5 @@ progress{flex:1;height:8px;accent-color:var(--sky)}
 .ctl input{flex:1;min-width:0;accent-color:var(--navy)}
 #made{position:absolute;left:-9999px;width:1px;height:1px;border:0}
 footer{max-width:1080px;margin:0 auto;padding:16px 24px 40px;color:var(--sub);font-size:13px}footer a{color:inherit}
-@media(max-width:860px){.top{padding:32px 20px 0}main{grid-template-columns:minmax(0,1fr);gap:0;padding:20px}.view{position:static;padding:0 0 32px;order:0}.steps{display:contents}#s-make{order:1}.stage canvas{max-height:64vh}section{min-width:0}section+section{padding-top:28px}}
+@media(max-width:860px){.top{padding:32px 20px 0}main{grid-template-columns:minmax(0,1fr);gap:0;padding:20px}.view,.demo{position:static;padding:0 0 32px;order:0}.demo{order:-1;width:100%;max-width:420px;margin:0 auto}.steps{display:contents}#s-make{order:1}.stage canvas{max-height:64vh}section{min-width:0}section+section{padding-top:28px}}
 @media(max-width:480px){h1{font-size:25px}.lang button{padding:0 7px}.ride{grid-template-columns:72px 1fr}.ride .btns{grid-column:2;justify-content:flex-end}.sum b{font-size:17px}}

@@ -30,7 +30,7 @@
     if (!ys.includes(S.year)) S.year = TL.mainYear(S.data);
     S.years = ys; drawYears();
     S.det = TL.detect(S.data, S.fl); S.rides = S.det.rides.map(r => ({ ...r })); setYear();
-    for (const i of ['s-check', 's-make', 'view']) $(i).hidden = false;
+    for (const i of ['s-check', 's-make', 'view']) $(i).hidden = false; TL.demo.end();
   }
   function drawYears() { $('year').replaceChildren(...S.years.map(y => el('option', { value: y, textContent: t('yearv', y), selected: y === S.year }))); }
   const span = () => [+new Date(S.year, 0, 1), +new Date(S.year + 1, 0, 1)];
@@ -101,7 +101,7 @@
   document.querySelectorAll('input[name=format],input[name=sec]').forEach(x => { x.onchange = () => { stop(); movie(); }; });
   document.querySelectorAll('input[name=unit]').forEach(x => { x.onchange = () => { stop(); drawRides(); rebuild(); }; });
   document.querySelectorAll('[data-lang]').forEach(b => { b.onclick = () => { TL.setLang(b.dataset.lang); redraw(); }; });
-  function redraw() { say($('msg'), ''); say($('msg2'), ''); drawFiles(); drawAdd(); $('play').textContent = t('play'); if (!S.B) return; stop(); if (!S.titleTouched) $('title').value = t('titlev', S.year); drawYears(); drawBases(); drawRides(); rebuild(); }
+  function redraw() { TL.demo.lang(); say($('msg'), ''); say($('msg2'), ''); drawFiles(); drawAdd(); $('play').textContent = t('play'); if (!S.B) return; stop(); if (!S.titleTouched) $('title').value = t('titlev', S.year); drawYears(); drawBases(); drawRides(); rebuild(); }
   let tt; $('title').oninput = () => { S.titleTouched = true; clearTimeout(tt); tt = setTimeout(() => { stop(); movie(); }, 350); };
 
   // ---- 書き出し ----

@@ -150,6 +150,9 @@ self.TL = self.TL || {};
     const small = mk(Math.ceil((GW + 80) / 14), Math.ceil((GH + 80) / 14)), pan = mk(GW + 160, GH + 160), shade = mk(GW + 160, GH + 160);
     { const g = shade.getContext('2d'); g.shadowColor = rgba(C.navy, .16); g.shadowBlur = 56; g.shadowOffsetY = 20; g.fillStyle = '#fff'; rr(g, 86, 86, GW - 12, GH - 12, 26); g.fill(); g.shadowColor = 'transparent'; g.globalCompositeOperation = 'destination-out'; rr(g, 80, 80, GW, GH, 28); g.fill(); }
     const kinds = ['air', 'rail', 'local'].filter(k => k !== 'rail' || B.n.rail).map(k => [opt.labels[k], k]), two = kinds.length < 3;   // 新幹線に乗っていなければ行を出さない
+    // 正方形は欄が狭いので、長い英語の名前（Shinkansen）は回数と重ならない大きさにする
+    let latin = reel ? 27 : 28;
+    const fitLatin = g => { if (reel) return; g.font = `800 42px ${NUM}`; const room = 226 - 30 - 12 - Math.max(...['air', 'rail'].map(k => String(B.n[k] || 0).length)) * tw(g, '0'); g.font = `600 28px ${NUM}`; latin = Math.min(28, ...kinds.filter(([l]) => /^[\x20-\x7e]+$/.test(l)).map(([l]) => Math.floor(28 * room / tw(g, l)))); };
     function panel(o, cvs, fr) {
       const a = ap(fr, 18, 26); if (a <= 0) return; const y0 = Math.round(GY + 30 * (1 - a)), s = small.getContext('2d'), g = pan.getContext('2d');
       s.imageSmoothingQuality = 'high'; s.drawImage(cvs, GX - 40, y0 - 40, GW + 80, GH + 80, 0, 0, small.width, small.height);
@@ -157,7 +160,7 @@ self.TL = self.TL || {};
       g.save(); rr(g, GX, y0, GW, GH, 28); g.clip(); g.imageSmoothingQuality = 'high'; g.drawImage(small, GX - 40, y0 - 40, GW + 80, GH + 80); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(GX, y0, GW, GH); g.restore();
       const ed = g.createLinearGradient(GX, y0, GX + GW, y0 + GH); ed.addColorStop(0, '#fff'); ed.addColorStop(1, C.line); rr(g, GX + .75, y0 + .75, GW - 1.5, GH - 1.5, 27); g.strokeStyle = ed; g.lineWidth = 1.5; g.stroke();
       let L = GX + (reel ? 30 : 32), R = reel ? GX + GW - 30 : GX + 258;
-      kinds.forEach(([lab, k], i) => { const b = ap(fr, 22 + i * 4, 22), y = y0 + (reel ? (two ? 86 : 62) + i * (two ? 88 : 68) : (two ? 86 : 63) + i * (two ? 62 : 54)); if (b <= 0) return; g.globalAlpha = b; g.fillStyle = COL[k]; dot(g, L + 7, y - 10, 7.2); g.fill(); /^[\x20-\x7e]+$/.test(lab) ? text(g, lab, L + 30, y, reel ? 27 : 28, C.navy, NUM, 600) : text(g, lab, L + 30, y, reel ? 28 : 29, C.navy, JP, 500, 'l', .04); if (val[k]) roll(g, k, fr, R, y + 3, 42, 800, -.03, 'r'); g.globalAlpha = 1; });
+      fitLatin(g); kinds.forEach(([lab, k], i) => { const b = ap(fr, 22 + i * 4, 22), y = y0 + (reel ? (two ? 86 : 62) + i * (two ? 88 : 68) : (two ? 86 : 63) + i * (two ? 62 : 54)); if (b <= 0) return; g.globalAlpha = b; g.fillStyle = COL[k]; dot(g, L + 7, y - 10, 7.2); g.fill(); /^[\x20-\x7e]+$/.test(lab) ? text(g, lab, L + 30, y, latin, C.navy, NUM, 600) : text(g, lab, L + 30, y, reel ? 28 : 29, C.navy, JP, 500, 'l', .04); if (val[k]) roll(g, k, fr, R, y + 3, 42, 800, -.03, 'r'); g.globalAlpha = 1; });
       g.fillStyle = C.line; if (reel) g.fillRect(L, y0 + 236, R - L, 1.5); else { g.fillRect(GX + 286, y0 + 32, 1.5, GH - 64); L = GX + 316; R = GX + GW - 32; }
       const bot = y0 + GH - (reel ? 70 : 62), bw = reel ? 13 : 12, st = (R - L - bw) / 11, m = MO(fr), mv = MV(fr);
       for (let i = 0; i < 12; i++) {

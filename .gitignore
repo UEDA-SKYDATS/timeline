@@ -4,3 +4,4 @@
 *.kml
 *.mp4
 .DS_Store
+!media/sample-*.mp4

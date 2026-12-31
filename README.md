@@ -71,8 +71,10 @@ js/movie.js       1コマずつの描画
 js/export.js      MP4の書き出し
 js/i18n.js        日本語と英語の文言
 js/sample.js      架空のデータ
+js/demo.js        トップの動画の例。見えている間だけ再生する
 js/app.js         画面の動き
 js/analytics.js   閲覧数の計測。複製して使うときは TOKEN と HOST を自分のものに変えるか、TOKEN を空にする
+media/            トップの動画の例（架空のデータで作ったもの）
 made/             動画の作成回数を数えるための空ページ
 data/             地図・駅・空港・都市
 fonts/ vendor/    同梱の書体とライブラリ
