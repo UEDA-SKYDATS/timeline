@@ -43,8 +43,8 @@
       <h2 id="h2" data-t="h2">移動を確かめる</h2>
       <div class="row"><label for="year" data-t="year">期間</label><select id="year"></select></div>
       <div class="span" id="span" hidden>
-        <label><span data-t="d0">開始日</span><input type="date" id="d0" required></label>
-        <label><span data-t="d1">終了日</span><input type="date" id="d1" required></label>
+        <label><span data-t="d0">開始日</span><span class="dt"><input type="date" id="d0" required></span></label>
+        <label><span data-t="d1">終了日</span><span class="dt"><input type="date" id="d1" required></span></label>
       </div>
       <p class="msg ng" id="msgd" role="status"></p>
       <div class="sum" id="sum"></div>
@@ -54,7 +54,7 @@
         <div id="rides"></div>
         <form id="add" class="add">
           <strong data-t="addh">抜けている便を足す</strong>
-          <div class="grid"><input type="datetime-local" id="a-t" required data-a="dep" aria-label="出発の日時"><select id="a-k" data-a="kind" aria-label="種類"><option value="rail" data-t="rail">新幹線</option><option value="air" data-t="plane">飛行機</option></select></div>
+          <div class="grid"><span class="dt"><input type="datetime-local" id="a-t" required data-a="dep" aria-label="出発の日時"></span><select id="a-k" data-a="kind" aria-label="種類"><option value="rail" data-t="rail">新幹線</option><option value="air" data-t="plane">飛行機</option></select></div>
           <div class="grid" id="a-rail"><select id="a-from" aria-label="乗った駅"></select><select id="a-to" aria-label="降りた駅"></select></div>
           <div class="grid" id="a-air" hidden><input id="a-af" maxlength="3" placeholder="出発 HND" data-p="afp" data-a="af" aria-label="出発空港の3文字コード"><input id="a-at" maxlength="3" placeholder="到着 CTS" data-p="atp" data-a="at" aria-label="到着空港の3文字コード"></div>
           <button type="submit" class="sub" data-t="add">足す</button>

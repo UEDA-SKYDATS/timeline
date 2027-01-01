@@ -38,9 +38,9 @@ summary{cursor:pointer;padding:12px 0;min-height:44px}
 dl{margin:0 0 12px;font-size:14px}dt{margin-top:8px}dd{margin:0;color:var(--dull)}
 .help p{font-size:14px;color:var(--dull);margin:0 0 16px}
 .row{display:flex;gap:16px;align-items:center}
-select,input[type=text],input[type=date],#title,.add input{background:#fff;border:1px solid #A8BFCF;border-radius:12px;padding:8px 12px;min-height:44px;min-width:0;width:100%}
+select,input[type=text],#title,.add input{background:#fff;border:1px solid #A8BFCF;border-radius:12px;padding:8px 12px;min-height:44px;min-width:0;width:100%}
 .row select{width:auto}
-.span{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:12px;margin-top:12px}.span label>span{display:block;color:var(--dull);font-size:14px;margin-bottom:4px}
+.span{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:12px;margin-top:12px}.span label>span:first-child{display:block;color:var(--dull);font-size:14px;margin-bottom:4px}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 16px;margin:20px 0}
 .sum .all{grid-column:1/-1;font-size:44px;font-weight:800;line-height:1.2;letter-spacing:-.03em}
 .sum .all small{font-size:18px;font-weight:600;color:var(--sub);letter-spacing:0;margin-left:6px}
@@ -56,6 +56,10 @@ select,input[type=text],input[type=date],#title,.add input{background:#fff;borde
 .ride button{background:none;border:0;min-height:44px;padding:0 8px;color:#1F6F9C;cursor:pointer;font-size:14px}
 .ride button:hover{text-decoration:underline}
 .add{padding:16px 0;display:grid;gap:8px}
+.dt{display:block;min-width:0;background:#fff;border:1px solid #A8BFCF;border-radius:12px;padding:0 12px}
+/* iPhoneの日付欄は余白と枠の分だけ幅がはみ出すので、余白と枠は外側の .dt に付ける */
+.dt input{display:block;width:100%;min-width:0;min-height:42px;margin:0;padding:0;border:0;border-radius:0;background:none}
+.dt:focus-within{outline:3px solid var(--sky);outline-offset:2px}.dt input:focus-visible{outline:0}
 .add strong{font-weight:500}
 .base{display:flex;gap:12px;align-items:center;padding:4px 0;min-height:44px}
 .base input,.chk{width:20px;height:20px;accent-color:var(--navy)}
@@ -90,4 +94,4 @@ progress{flex:1;height:8px;accent-color:var(--sky)}
 #made{position:absolute;left:-9999px;width:1px;height:1px;border:0}
 footer{max-width:1080px;margin:0 auto;padding:16px 24px 40px;color:var(--sub);font-size:13px}footer a{color:inherit}
 @media(max-width:860px){.top{padding:32px 20px 0}main{grid-template-columns:minmax(0,1fr);gap:0;padding:20px}.view,.demo{position:static;padding:0 0 32px;order:0}.demo{order:-1;width:100%;max-width:420px;margin:0 auto}.steps{display:contents}#s-make{order:1}.stage canvas{max-height:64vh}section{min-width:0}section+section{padding-top:28px}}
-@media(max-width:480px){h1{font-size:25px}.lang button{padding:0 7px}.ride{grid-template-columns:72px 1fr}.ride .btns{grid-column:2;justify-content:flex-end}.sum b{font-size:17px}}
+@media(max-width:480px){.add .grid:first-of-type{grid-template-columns:minmax(0,1fr)}h1{font-size:25px}.lang button{padding:0 7px}.ride{grid-template-columns:72px 1fr}.ride .btns{grid-column:2;justify-content:flex-end}.sum b{font-size:17px}}
