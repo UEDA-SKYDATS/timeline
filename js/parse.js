@@ -1,12 +1,7 @@
 // ファイルの読み込み。どの形式でも同じ形（点・移動・滞在）にそろえる
 self.TL = self.TL || {};
 (function (TL) {
-  const R = Math.PI / 180;
-  // 2点間の距離(km)。p=[緯度,経度]
-  TL.km = (p, q) => {
-    const a = Math.sin((q[0] - p[0]) * R / 2) ** 2 + Math.cos(p[0] * R) * Math.cos(q[0] * R) * Math.sin((q[1] - p[1]) * R / 2) ** 2;
-    return 12742 * Math.asin(Math.min(1, Math.sqrt(a)));
-  };
+  const { km, pathKm, HOUR, MIN } = TL;
   const ok = p => p && isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && (p[0] || p[1]) ? p : null;
   // "geo:35.1,136.9" / "35.1°, 136.9°" / {latLng:"…"} / {latitudeE7,…}
   function pos(v) {
@@ -26,13 +21,13 @@ self.TL = self.TL || {};
     const visit = (t0, t1, p) => { if (t0 != null && t1 != null && p) { visits.push({ t0, t1, p }); } };
     const act = (t0, t1, a, b, m, type) => {
       if (t0 == null || t1 == null) return;
-      acts.push({ t0, t1, a, b, km: isFinite(m) && m != null ? m / 1000 : a && b ? TL.km(a, b) : 0, type: kind(type) });
+      acts.push({ t0, t1, a, b, km: isFinite(m) && m != null ? m / 1000 : a && b ? km(a, b) : 0, type: kind(type) });
     };
     const segs = Array.isArray(json) ? json : json && json.semanticSegments;
     if (segs) {                                              // iPhone / Android の「タイムラインを書き出し」
       for (const s of segs) {
         const t0 = ms(s.startTime), t1 = ms(s.endTime);
-        for (const q of s.timelinePath || []) pt(q.time ? ms(q.time) : t0 + 60000 * (+q.durationMinutesOffsetFromStartTime || 0), pos(q.point));
+        for (const q of s.timelinePath || []) pt(q.time ? ms(q.time) : t0 + MIN * (+q.durationMinutesOffsetFromStartTime || 0), pos(q.point));
         const c = (s.visit || {}).topCandidate, a = s.activity;
         if (c) visit(t0, t1, pos(c.placeLocation));
         if (a) act(t0, t1, pos(a.start), pos(a.end), a.distanceMeters == null ? null : +a.distanceMeters, (a.topCandidate || {}).type);
@@ -86,7 +81,9 @@ self.TL = self.TL || {};
     const it = col('timestamp', 'time', 'datetime', 'date_time', 'utc', '時刻', '日時'), ip = col('position', 'latlng', 'coordinates');
     const ia = col('latitude', 'lat', '緯度'), io = col('longitude', 'lon', 'lng', 'long', '経度'), ic = col('callsign', 'flight', 'flight_number', '便名');
     if (it < 0 || (ip < 0 && (ia < 0 || io < 0))) throw new Error(TL.t('e_csv'));
-    return rows.slice(1).map(r => ({ t: when(r[it]), p: ip >= 0 ? pos(r[ip]) : ok([parseFloat(r[ia]), parseFloat(r[io])]), name: ic >= 0 ? (r[ic] || '').trim() : '' })).filter(x => x.t != null && x.p);
+    return rows.slice(1).map(r => ({
+      t: when(r[it]), p: ip >= 0 ? pos(r[ip]) : ok([parseFloat(r[ia]), parseFloat(r[io])]), name: ic >= 0 ? (r[ic] || '').trim() : ''
+    })).filter(x => x.t != null && x.p);
   }
   // XMLパーサーに頼らず必要なタグだけ拾う（巨大な説明文が入っていても速い）
   function parseKML(text) {
@@ -115,12 +112,15 @@ self.TL = self.TL || {};
       a.sort((x, y) => x.t - y.t);
       let cur = [];
       const flush = () => {
-        const v = cur.filter((x, i) => !i || TL.km(cur[i - 1].p, x.p) > .02 || i === cur.length - 1);
-        let km = 0; for (let i = 1; i < v.length; i++) km += TL.km(v[i - 1].p, v[i].p);
-        if (v.length > 1 && km > 30) out.push({ name: name || file || '', t0: v[0].t, t1: v[v.length - 1].t, km, pts: v.map(x => ({ t: x.t, p: x.p })) });
+        const v = cur.filter((x, i) => !i || km(cur[i - 1].p, x.p) > .02 || i === cur.length - 1), d = pathKm(v.map(x => x.p));
+        if (v.length > 1 && d > 30) out.push({ name: name || file || '', t0: v[0].t, t1: v[v.length - 1].t, km: d, pts: v.map(x => ({ t: x.t, p: x.p })) });
         cur = [];
       };
-      for (const x of a) { const l = cur[cur.length - 1], gap = l ? x.t - l.t : 0; if (gap > 12 * 3600e3 || (gap > 2 * 3600e3 && TL.km(x.p, l.p) < 100)) flush(); cur.push(x); }
+      for (const x of a) {
+        const l = cur[cur.length - 1], gap = l ? x.t - l.t : 0;
+        if (gap > 12 * HOUR || (gap > 2 * HOUR && km(x.p, l.p) < 100)) flush();
+        cur.push(x);
+      }
       flush();
     }
     if (!out.length) throw new Error(TL.t('e_fl'));
