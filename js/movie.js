@@ -70,7 +70,7 @@ self.TL = self.TL || {};
 
   TL.Movie = function (B, opt) {
     const lay = LAYOUT[opt.format] || LAYOUT.reel, { W, H } = lay, FPS = 30, long = opt.seconds >= 30;
-    const INTRO = long ? 40 : 34, N = opt.seconds * FPS, HOLD = long ? 110 : 85, RUN = N - INTRO - HOLD;
+    const INTRO = long ? 40 : 34, N = opt.seconds * FPS, HOLD = long ? 110 : 85, RUN = N - INTRO - HOLD, NB = B.bins.length;
     const V = fit(B, lay, opt.hide !== false), [GX, GY, GW, GH] = V.panel, reel = lay === LAYOUT.reel;
 
     // 新幹線は路線の線を1本だけ持ち、通った区間を重ね塗りしない
@@ -86,19 +86,19 @@ self.TL = self.TL || {};
     });
 
     // ---- 時間割：距離に比例＋短い移動にも最低限。最初と最後はゆっくり ----
-    const nm = IT.filter(x => x.q).length, UB = [0], CK = [0], CM = [Array(12).fill(0)], CR = [], CA = []; let im = 0, r = 0, a_ = 0;
+    const nm = IT.filter(x => x.q).length, UB = [0], CK = [0], CM = [Array(NB).fill(0)], CR = [], CA = []; let im = 0, r = 0, a_ = 0;
     const lb = Math.min(.3, 45 / Math.max(1, IT.filter(x => x.kind === 'local').length) + .06), per = Math.max(300, B.total / 200);
     for (const x of IT) {
       if (x.q) im++; if (x.kind === 'rail') r++; if (x.kind === 'air') a_++;
       let b = (x.q ? { local: lb, rail: .55, air: 1.3 }[x.kind] : 0) + x.km / per;
       if (x.q) b = b * (1 + 7 * Math.exp(-(im - 1) / 2.2) + 5 * Math.exp(-(nm - im) / 1.6)) + 9 * Math.exp(-(im - 1) / 1.4) * Math.min(1, nm / 30) + 5 * Math.exp(-(nm - im) / 1.2) * Math.min(1, nm / 30);
-      UB.push(UB[UB.length - 1] + b); CK.push(CK[CK.length - 1] + x.km); const m = CM[CM.length - 1].slice(); m[x.month] += x.km; CM.push(m); CR.push(r); CA.push(a_);
+      UB.push(UB[UB.length - 1] + b); CK.push(CK[CK.length - 1] + x.km); const m = CM[CM.length - 1].slice(); m[x.bin] += x.km; CM.push(m); CR.push(r); CA.push(a_);
     }
     const tot = UB[UB.length - 1] || 1, AT = [];
     { let i = 0; for (let f = 0; f < N; f++) { const u = Math.min(1, Math.max(0, (f - INTRO + 1) / RUN)) * tot; while (i < IT.length - 1 && UB[i + 1] <= u) i++; AT.push(u >= tot ? [IT.length - 1, 1] : [i, (u - UB[i]) / Math.max(1e-12, UB[i + 1] - UB[i])]); } }
     const U = opt.unit === 'mi' ? .621371 : 1, on = f => f >= INTRO && IT.length, KM = f => on(f) ? CK[AT[f][0]] + IT[AT[f][0]].km * AT[f][1] : 0;
-    const MV = f => on(f) ? CM[AT[f][0]].map((v, m) => v * (1 - AT[f][1]) + CM[AT[f][0] + 1][m] * AT[f][1]) : CM[0], MO = f => on(f) ? IT[AT[f][0]].month : -1;
-    const MMAX = Math.max(1, ...B.months), passed = Array(12).fill(N); for (let f = N - 1; f >= INTRO; f--) { const m = MO(f); for (let i = 0; i < m; i++) passed[i] = f; }
+    const MV = f => on(f) ? CM[AT[f][0]].map((v, m) => v * (1 - AT[f][1]) + CM[AT[f][0] + 1][m] * AT[f][1]) : CM[0], MO = f => on(f) ? IT[AT[f][0]].bin : -1;
+    const MMAX = Math.max(1, ...B.bins), passed = Array(NB).fill(N); for (let f = N - 1; f >= INTRO; f--) { const m = MO(f); for (let i = 0; i < m; i++) passed[i] = f; }
     const val = { km: f => Math.round(KM(f) * U), rail: f => on(f) ? CR[AT[f][0]] : 0, air: f => on(f) ? CA[AT[f][0]] : 0 }, first = {};
     for (const k in val) { first[k] = []; for (let e = 0; e < 8; e++) { let f = 0; if (e) while (f < N && val[k](f) < 10 ** e) f++; first[k].push(f); } }
 
@@ -162,11 +162,14 @@ self.TL = self.TL || {};
       let L = GX + (reel ? 30 : 32), R = reel ? GX + GW - 30 : GX + 258;
       fitLatin(g); kinds.forEach(([lab, k], i) => { const b = ap(fr, 22 + i * 4, 22), y = y0 + (reel ? (two ? 86 : 62) + i * (two ? 88 : 68) : (two ? 86 : 63) + i * (two ? 62 : 54)); if (b <= 0) return; g.globalAlpha = b; g.fillStyle = COL[k]; dot(g, L + 7, y - 10, 7.2); g.fill(); /^[\x20-\x7e]+$/.test(lab) ? text(g, lab, L + 30, y, latin, C.navy, NUM, 600) : text(g, lab, L + 30, y, reel ? 28 : 29, C.navy, JP, 500, 'l', .04); if (val[k]) roll(g, k, fr, R, y + 3, 42, 800, -.03, 'r'); g.globalAlpha = 1; });
       g.fillStyle = C.line; if (reel) g.fillRect(L, y0 + 236, R - L, 1.5); else { g.fillRect(GX + 286, y0 + 32, 1.5, GH - 64); L = GX + 316; R = GX + GW - 32; }
-      const bot = y0 + GH - (reel ? 70 : 62), bw = reel ? 13 : 12, st = (R - L - bw) / 11, m = MO(fr), mv = MV(fr);
-      for (let i = 0; i < 12; i++) {
-        const x = L + i * st, cur = i === m; g.fillStyle = rgba(C.mist, .28); dot(g, x + bw / 2, bot - 6.5, 3); g.fill();
+      const bot = y0 + GH - (reel ? 70 : 62), m = MO(fr), mv = MV(fr), ls = reel ? 19 : 20;
+      // 12本のときを基準に、少なければ太く、多ければ細くする
+      const slot = (R - L) / NB, w12 = reel ? 13 : 12, bw = NB === 12 ? w12 : NB < 12 ? Math.min(28, Math.max(w12, slot * .5)) : Math.min(w12, slot * .6), st = NB === 12 ? (R - L - bw) / 11 : slot, x0 = NB === 12 ? L : L + (slot - bw) / 2;
+      g.font = `700 ${ls}px ${NUM}`; const lw = Math.max(...B.labels.map(s => tw(g, s))), every = NB === 12 ? 3 : Math.ceil((lw + 6) / st), gap = Math.ceil((lw + 2) / st);
+      for (let i = 0; i < NB; i++) {
+        const x = x0 + i * st, cur = i === m; g.fillStyle = rgba(C.mist, .28); dot(g, x + bw / 2, bot - 6.5, Math.min(3, bw / 2)); g.fill();
         if (mv[i] > 0) { const h = Math.max(13, (reel ? 168 : 116) * mv[i] / MMAX); rr(g, x, bot - h, bw, h, bw / 2 - .01); g.fillStyle = mix(C.navy, C.mist, ap(fr, passed[i], 12)); g.fill(); }
-        if ((i % 3 === 0 && i < 10 || i === 11 || cur) && (cur || m < 0 || Math.abs(i - m) !== 1)) text(g, String(i + 1), x + bw / 2, bot + 34, reel ? 19 : 20, cur ? C.navy : C.sub, NUM, 700, 'c');
+        if ((cur || i === NB - 1 || i % every === 0 && NB - 1 - i >= gap) && (cur || m < 0 || Math.abs(i - m) >= gap)) text(g, B.labels[i], x + bw / 2, bot + 34, ls, cur ? C.navy : C.sub, NUM, 700, 'c');
       }
       o.globalAlpha = a; o.drawImage(pan, GX - 80, y0 - 80); o.globalAlpha = 1;
     }
