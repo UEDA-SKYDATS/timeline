@@ -6,6 +6,7 @@ Googleマップのタイムラインとフライトの記録から、1年の移�
 
 - 形：Instagramリール（1080×1920）／正方形（1080×1080）
 - 長さ：15秒／30秒
+- 期間：1年、または好きな開始日から終了日まで。月別のグラフは、31日以内なら日別、2年を超えると年別に変わります
 - 日本語と英語、キロメートルとマイルに対応
 - 世界中の地図に対応。海外では国境・州境・湖も描き、狭い範囲では細かい地図に切り替わります
 - 移動を起きた順に1つの点がたどり、距離・回数・月別グラフが同時に増えていきます
@@ -18,7 +19,7 @@ Googleマップのタイムラインとフライトの記録から、1年の移�
 公開するときは GitHub Pages を使えます。リポジトリの Settings → Pages で「Deploy from a branch」を選び、ブランチと `/ (root)` を指定してください。
 
 1. タイムラインのJSONと、あればフライトのCSV・KMLをまとめて選ぶ
-2. 年、飛行機と新幹線の一覧、ぼかす場所を確かめる
+2. 期間（年、または開始日と終了日）、飛行機と新幹線の一覧、ぼかす場所を確かめる
 3. 形・長さ・見出しを選び「動画を作る」
 
 ファイルがなくても「架空のデータで試す」で動きを確認できます。
@@ -57,7 +58,7 @@ Googleマップのタイムラインとフライトの記録から、1年の移�
 
 ## 位置のぼかし
 
-長くいた場所（のべ36時間以上など）のまわりを、近くの主要な駅や街の中心にまとめます。円の中心を自宅ではなく駅や街に置くので、空白の中心から自宅を逆算されにくくなります。短い滞在や、チェックを外した場所はそのまま描かれます。公開する前に動画を見て確かめてください。
+長くいた場所（のべ36時間以上など）のまわりを、近くの主要な駅や街の中心にまとめます。円の中心を自宅ではなく駅や街に置くので、空白の中心から自宅を逆算されにくくなります。1年より短い期間を選んだときも、前後を含む1年分の滞在から長くいた場所を見つけます。短い滞在や、チェックを外した場所はそのまま描かれます。公開する前に動画を見て確かめてください。
 
 ## 構成
 
@@ -97,6 +98,7 @@ Journey Movie turns your Google Maps Timeline into a 15 or 30 second MP4, as an 
 - **Run it.** Open `index.html`. There is no build step. Use "Try it with made-up data" to see it work without your own files.
 - **Timeline files.** iPhone and Android exports, plus older Google Takeout files (`timelineObjects`, `Records.json`).
 - **Flight files (optional).** Flightradar24 CSV or KML, or any CSV with time, latitude and longitude. Times without an offset are read as UTC. Flights without a file are found in your Timeline and drawn along an estimated route.
+- **Any period.** Pick a year, or a start and end date. The chart shows days for up to 31 days, months for up to two years, and years beyond that.
 - **Works worldwide.** Japan's Shinkansen has its own category. High-speed trains elsewhere count as "Other".
 - **Blurring.** Places where you spent a long time are gathered into the nearest main station or city centre. Short stays are drawn as they are, so check the video before you share it.
 - **Browsers.** Current Chrome, Edge or Safari. Tested in Chrome so far.

@@ -4,6 +4,15 @@ self.TL = self.TL || {};
   const km = TL.km, MIN = 60e3, H = 3600e3;
   const bear = (a, b) => Math.atan2((b[1] - a[1]) * Math.cos(a[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI;
 
+  // ---- 動画のグラフの目盛り：31日までは日ごと、24か月までは月ごと、それより長ければ年ごと ----
+  TL.bins = function (y0, y1) {
+    const a = new Date(y0), z = new Date(y1 - 1), Y = a.getFullYear(), M = a.getMonth(), D = a.getDate();
+    const day = t => { const d = new Date(t); return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(Y, M, D)) / 864e5); };   // 夏時間でずれないように日付で数える
+    const mon = t => { const d = new Date(t); return (d.getFullYear() - Y) * 12 + d.getMonth() - M; }, year = t => new Date(t).getFullYear() - Y;
+    const [at, name] = day(z) < 31 ? [day, i => new Date(Y, M, D + i).getDate()] : mon(z) < 24 ? [mon, i => (M + i) % 12 + 1] : [year, i => Y + i];
+    return { labels: Array.from({ length: at(z) + 1 }, (_, i) => String(name(i))), at: t => at(Math.max(y0, Math.min(y1 - 1, t))) };
+  };
+
   // ---- 拠点（長くいる街）を見つけ、代表地点（主要駅・都市の中心）に置き換える ----
   const PL = [...TL.HUBS, ...TL.CITIES];
   function rep(p) {
@@ -14,25 +23,29 @@ self.TL = self.TL || {};
     // 近くに都市がなければ、おおまかな格子の中心に丸める（海外の名称は英語）
     return c ? { name: c[0], p: [c[1], c[2]] } : { name: '', p: [Math.round(p[0] * 4) / 4, Math.round(p[1] * 4) / 4] };
   }
-  TL.findBases = function (data, track, y0, y1) {
+  // 短い期間だけで数えると、ほとんど家にいない旅行中などに自宅を見落とす。期間が1年より短ければ前後を含む1年分で数え、期間中に近くにいた場所だけを返す
+  TL.findBases = function (data, track, p0, p1) {
+    const pad = Math.max(0, (365 * 24 * H - (p1 - p0)) / 2), y0 = p0 - pad, y1 = p1 + pad;
+    const near = pad > 36 * H ? [...track.filter(x => x.t >= p0 && x.t < p1).map(x => x.p), ...data.visits.filter(v => v.t1 > p0 && v.t0 < p1).map(v => v.p)] : null;
+    const use = near && (x => { const r = Math.min(45, Math.max(20, x.far + 10)); return near.some(p => km(p, x.p) < r); });
     const m = new Map(), add = (p, h) => { const r = rep(p), k = r.p.join(); if (!m.has(k)) m.set(k, { ...r, h: 0, far: 0 }); const o = m.get(k); o.h += h; if (h > 4) o.far = Math.max(o.far, km(p, r.p)); };
     const vs = data.visits.filter(v => v.t1 > y0 && v.t0 < y1);
     if (vs.length) for (const v of vs) add(v.p, (Math.min(v.t1, y1) - Math.max(v.t0, y0)) / H);
     else for (let i = 1; i < track.length; i++) { const a = track[i - 1], b = track[i]; if (a.t >= y0 && b.t < y1 && km(a.p, b.p) < 1) add(a.p, Math.min(24, (b.t - a.t) / H)); }
     const all = [...m.values()], tot = all.reduce((s, x) => s + x.h, 0);
-    return all.filter(x => x.h > 36 || x.h > tot * .1).sort((a, b) => b.h - a.h).slice(0, 20).map(x => ({ name: x.name, p: x.p, r: Math.round(Math.min(45, Math.max(20, x.far + 10))), hours: Math.round(x.h) }));
+    return all.filter(x => (x.h > 36 || x.h > tot * .1) && (!use || use(x))).sort((a, b) => b.h - a.h).slice(0, 20).map(x => ({ name: x.name, p: x.p, r: Math.round(Math.min(45, Math.max(20, x.far + 10))), hours: Math.round(x.h) }));
   };
 
   // ---- 組み立て --------------------------------------------------------
-  // rides: 空路・新幹線（時刻順）。返り値の items は {t, kind, km, line, month}。line が null のものは点が止まったまま距離だけ増える
+  // rides: 空路・新幹線（時刻順）。返り値の items は {t, kind, km, line, bin}。bin はグラフの何本目か。line が null のものは点が止まったまま距離だけ増える
   TL.build = function (data, det, rides, y0, y1, bases) {
-    const mon = t => new Date(Math.max(y0, Math.min(y1 - 1, t))).getMonth();
+    const BN = TL.bins(y0, y1), bin = BN.at;
     const BP = new Map(bases.map(b => [b, b.p]));
     // 拠点の円に入った点は代表地点へ。新幹線の駅が代表地点のそばなら駅にそろえて線をつなぐ
     for (const b of bases) { let d = 6, n = null; for (const s of TL.STATIONS) { const x = km(b.p, TL.station(s)); if (x < d) { d = x; n = s; } } if (n) BP.set(b, TL.station(n)); }
     const snap = p => { let r = null, m = Infinity; for (const b of bases) { const d = km(p, b.p); if (d < b.r && d < m) { m = d; r = b; } } return r ? { p: BP.get(r), b: r } : { p, b: null }; };
 
-    // その年の乗り物。駅名で決まる区間は路線の線、空路は記録の軌跡
+    // その期間の乗り物。駅名で決まる区間は路線の線、空路は記録の軌跡
     const TE = rides.filter(r => r.t0 >= y0 && r.t0 < y1).sort((a, b) => a.t0 - b.t0).map(r => {
       if (r.kind === 'rail') { const w = TL.route(r.from, r.to); return { ...r, km: w.km, parts: w.parts, a: TL.station(r.from), b: TL.station(r.to) }; }
       const line = r.pts; return { ...r, line, a: line[0], b: line[line.length - 1] };
@@ -79,7 +92,7 @@ self.TL = self.TL || {};
     }
 
     const items = []; let ip = 0;
-    const still = (t, b) => { const g = new Map(); while (ip < INC.length && INC[ip][0] < b) { const [x, k] = INC[ip++], m = mon(x); g.set(m, (g.get(m) || 0) + k); } for (const [m, k] of g) items.push({ t, kind: null, km: k, line: null, month: m }); };
+    const still = (t, b) => { const g = new Map(); while (ip < INC.length && INC[ip][0] < b) { const [x, k] = INC[ip++], m = bin(x); g.set(m, (g.get(m) || 0) + k); } for (const [m, k] of g) items.push({ t, kind: null, km: k, line: null, bin: m }); };
     const edge = [{ t1: y0 - 1, b: null }, ...TE, { t0: y1, a: null }];
     for (let i = 0; i + 1 < edge.length; i++) {
       const e = edge[i], n = edge[i + 1]; let cu = Math.max(e.t1, y0 - 1);
@@ -89,14 +102,14 @@ self.TL = self.TL || {};
         const ta = Math.max(cu, c[0].t), tb = Math.max(cu, c[c.length - 1].t); still(cu, ta);
         const cap = L * 1.5 + 2; let acc = 0; cu = ta;
         while (ip < INC.length && INC[ip][0] < tb && acc + INC[ip][1] <= cap) { acc += INC[ip][1]; cu = Math.max(cu, INC[ip][0]); ip++; }
-        items.push({ t: ta, kind: 'local', km: acc, line: q, month: mon(ta) });
+        items.push({ t: ta, kind: 'local', km: acc, line: q, bin: bin(ta) });
       }
       still(cu, n.t0);
-      if (n.kind) items.push({ t: n.t0, kind: n.kind, km: n.km, line: n.line || null, parts: n.parts || null, month: mon(n.t0) });
+      if (n.kind) items.push({ t: n.t0, kind: n.kind, km: n.km, line: n.line || null, parts: n.parts || null, bin: bin(n.t0) });
     }
     const sum = k => items.filter(x => (x.kind || 'local') === k).reduce((s, x) => s + x.km, 0), cnt = k => items.filter(x => x.kind === k).length;
-    const months = Array(12).fill(0); items.forEach(x => { months[x.month] += x.km; });
-    return { items, bases, months, total: items.reduce((s, x) => s + x.km, 0), km: { air: sum('air'), rail: sum('rail'), local: sum('local') }, n: { air: cnt('air'), rail: cnt('rail') } };
+    const bins = Array(BN.labels.length).fill(0); items.forEach(x => { bins[x.bin] += x.km; });
+    return { items, bases, bins, labels: BN.labels, total: items.reduce((s, x) => s + x.km, 0), km: { air: sum('air'), rail: sum('rail'), local: sum('local') }, n: { air: cnt('air'), rail: cnt('rail') } };
   };
   // 最初に選ぶ年。年が明けたばかりで記録が少ない年は避け、記録が十分ある最新の年にする
   TL.mainYear = function (data) {
