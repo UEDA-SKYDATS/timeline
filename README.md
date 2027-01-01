@@ -16,6 +16,8 @@ Googleマップのタイムラインとフライトの記録から、1年の移�
 
 ビルドは要りません。`index.html` をブラウザで開くと動きます。
 
+CSS・JS・データを変えたときは `node tools/stamp.js` を実行してください。`index.html` の読み込み先に付く番号（`?v=…`）が変わり、ブラウザに残った古いファイルが使われなくなります。
+
 公開するときは GitHub Pages を使えます。リポジトリの Settings → Pages で「Deploy from a branch」を選び、ブランチと `/ (root)` を指定してください。
 
 1. タイムラインのJSONと、あればフライトのCSV・KMLをまとめて選ぶ
@@ -78,6 +80,7 @@ js/analytics.js   閲覧数の計測。複製して使うときは TOKEN と HOS
 media/            トップの動画の例（架空のデータで作ったもの）
 made/             動画の作成回数を数えるための空ページ
 data/             地図・駅・空港・都市
+tools/stamp.js    読み込み先に番号を付ける
 fonts/ vendor/    同梱の書体とライブラリ
 ```
 

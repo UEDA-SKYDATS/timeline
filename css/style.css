@@ -56,9 +56,9 @@ select,input[type=text],#title,.add input{background:#fff;border:1px solid #A8BF
 .ride button{background:none;border:0;min-height:44px;padding:0 8px;color:#1F6F9C;cursor:pointer;font-size:14px}
 .ride button:hover{text-decoration:underline}
 .add{padding:16px 0;display:grid;gap:8px}
-.dt{display:block;min-width:0;background:#fff;border:1px solid #A8BFCF;border-radius:12px;padding:0 12px}
+.dt{display:block;min-width:0;min-height:44px;background:#fff;border:1px solid #A8BFCF;border-radius:12px;padding:0 12px}
 /* iPhoneの日付欄は余白と枠の分だけ幅がはみ出すので、余白と枠は外側の .dt に付ける */
-.dt input{display:block;width:100%;min-width:0;min-height:42px;margin:0;padding:0;border:0;border-radius:0;background:none}
+.dt input{display:block;width:100%;min-width:0;min-height:42px;margin:0;padding:8px 0;border:0;border-radius:0;background:none}
 .dt:focus-within{outline:3px solid var(--sky);outline-offset:2px}.dt input:focus-visible{outline:0}
 .add strong{font-weight:500}
 .base{display:flex;gap:12px;align-items:center;padding:4px 0;min-height:44px}
