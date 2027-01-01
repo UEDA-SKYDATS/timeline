@@ -7,7 +7,7 @@
 <title>旅路ムービー</title>
 <meta name="description" content="Googleマップのタイムラインとフライトの記録から、1年の移動を短い動画にします。">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css?v=89e1e5da">
+<link rel="stylesheet" href="css/style.css?v=8546fb00">
 </head>
 <body>
 <header class="top">
@@ -33,7 +33,7 @@
         <dl>
           <dt>iPhone</dt><dd data-t="ios">Googleマップを開き、右上のアイコン →「設定」→「個人的なコンテンツ」→「タイムラインのデータをエクスポート」</dd>
           <dt>Android</dt><dd data-t="and">端末の「設定」→「位置情報」→「位置情報サービス」→「タイムライン」→「タイムラインをエクスポート」</dd>
-          <dt data-t="flq">フライト（なくても作れます）</dt><dd data-t="fla">Flightradar24 の便の履歴ページから CSV か KML を保存。無い便は、タイムラインから見つけて直線に近い経路で描きます</dd>
+          <dt data-t="flq">フライト（なくても作れます）</dt><dd data-t="fla">Flightradar24 の便の履歴ページから CSV か KML を保存。無い便は、タイムラインから見つけて推定の経路で描きます</dd>
         </dl>
         <p data-t="menu">メニューの名前は、アプリの版によって少し違うことがあります。</p>
       </details>
@@ -114,6 +114,8 @@
 
 <script src="data/geo.js?v=0059cae9"></script><script src="data/lines.js?v=ccc7f61c"></script><script src="data/airports.js?v=11017f92"></script><script src="data/cities.js?v=12c25bf2"></script>
 <script src="vendor/mp4-muxer.js?v=cc4d30bd"></script>
-<script src="js/i18n.js?v=fc63cea9"></script><script src="js/parse.js?v=9d23acb6"></script><script src="js/classify.js?v=dc887846"></script><script src="js/engine.js?v=ba71c93f"></script><script src="js/movie.js?v=69c69e00"></script><script src="js/export.js?v=f8f60241"></script><script src="js/sample.js?v=5d99df24"></script><script src="js/demo.js?v=a0414f7b"></script><script src="js/app.js?v=51a897e7"></script><script src="js/analytics.js?v=58f4d935"></script>
+<script src="js/util.js?v=5ae30e99"></script><script src="js/i18n.js?v=c0cea3b7"></script><script src="js/parse.js?v=c1ca67c8"></script><script src="js/classify.js?v=687a6272"></script><script src="js/engine.js?v=f4c95240"></script>
+<script src="js/paint.js?v=9c60232e"></script><script src="js/map.js?v=00deb983" data-detail="data/geo-detail.js?v=044c535b"></script><script src="js/panel.js?v=0d837d40"></script><script src="js/movie.js?v=beb7a2f2"></script><script src="js/export.js?v=85b96bcc"></script>
+<script src="js/sample.js?v=b69ca0a4"></script><script src="js/demo.js?v=a0414f7b"></script><script src="js/app.js?v=902887b4"></script><script src="js/analytics.js?v=58f4d935"></script>
 </body>
 </html>

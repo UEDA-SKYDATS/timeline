@@ -67,10 +67,14 @@ CSS・JS・データを変えたときは `node tools/stamp.js` を実行して�
 ```
 index.html        画面
 css/style.css
+js/util.js        距離の計算など、どこからも使う関数と定数
 js/parse.js       ファイルの読み込み
 js/classify.js    空路・新幹線の判定
 js/engine.js      ぼかしと、時刻順の組み立て
-js/movie.js       1コマずつの描画
+js/paint.js       動画の色・書体と、描くための関数
+js/map.js         動画の地図（向きと大きさ、陸地、なめらかな線）
+js/panel.js       動画のパネル（距離・回数と棒グラフ）
+js/movie.js       時間割と、1コマずつの描画
 js/export.js      MP4の書き出し
 js/i18n.js        日本語と英語の文言
 js/sample.js      架空のデータ

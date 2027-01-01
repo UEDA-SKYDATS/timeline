@@ -1,6 +1,7 @@
 // 動画ファイルの書き出し。すべてブラウザの中で行う
 self.TL = self.TL || {};
 (function (TL) {
+  const aborted = () => new DOMException('aborted', 'AbortError'), wait = ms => new Promise(r => setTimeout(r, ms));
   async function pick(W, H, fps) {
     if (!self.VideoEncoder) return null;
     for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.420028', 'avc1.42e028']) {
@@ -16,11 +17,11 @@ self.TL = self.TL || {};
     enc.configure(cfg);
     try {
       for (let f = 0; f < mv.N; f++) {
-        if (signal.aborted) throw new DOMException('aborted', 'AbortError'); if (err) throw err;
+        if (signal.aborted) throw aborted(); if (err) throw err;
         const v = new VideoFrame(mv.draw(f), { timestamp: Math.round(f * 1e6 / mv.FPS), duration: Math.round(1e6 / mv.FPS) });
         enc.encode(v, { keyFrame: f % (mv.FPS * 2) === 0 }); v.close();
-        while (enc.encodeQueueSize > 4 && !err) await new Promise(r => setTimeout(r, 4));
-        if (f % 5 === 0) { tick((f + 1) / mv.N); await new Promise(r => setTimeout(r)); }
+        while (enc.encodeQueueSize > 4 && !err) await wait(4);
+        if (f % 5 === 0) { tick((f + 1) / mv.N); await wait(0); }
       }
       await enc.flush(); if (err) throw err;
     } finally { if (enc.state !== 'closed') enc.close(); }
@@ -33,8 +34,20 @@ self.TL = self.TL || {};
     mv.draw(0); const st = mv.canvas.captureStream(mv.FPS), rec = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 14e6 }), parts = [];
     rec.ondataavailable = e => e.data.size && parts.push(e.data); const end = new Promise(r => { rec.onstop = r; }); rec.start(500);
     const t0 = performance.now();
-    await new Promise((ok, ng) => { const step = () => { if (signal.aborted) return ng(new DOMException('aborted', 'AbortError')); const f = (performance.now() - t0) / 1000 * mv.FPS; mv.draw(f); tick(Math.min(1, f / mv.N)); f >= mv.N ? ok() : requestAnimationFrame(step); }; step(); }).finally(() => { if (rec.state !== 'inactive') rec.stop(); });
+    try {
+      await new Promise((ok, ng) => {
+        const step = () => {
+          if (signal.aborted) return ng(aborted());
+          const f = (performance.now() - t0) / 1000 * mv.FPS; mv.draw(f); tick(Math.min(1, f / mv.N));
+          if (f >= mv.N) ok(); else requestAnimationFrame(step);
+        };
+        step();
+      });
+    } finally { if (rec.state !== 'inactive') rec.stop(); }
     await end; return { blob: new Blob(parts, { type: type.split(';')[0] }), ext: type.includes('mp4') ? 'mp4' : 'webm' };
   }
-  TL.exportVideo = async (mv, tick, signal) => { const cfg = await pick(mv.W, mv.H, mv.FPS); return cfg ? encode(mv, cfg, tick, signal) : record(mv, tick, signal); };
+  TL.exportVideo = async (mv, tick, signal) => {
+    const cfg = await pick(mv.W, mv.H, mv.FPS);
+    return cfg ? encode(mv, cfg, tick, signal) : record(mv, tick, signal);
+  };
 })(self.TL);
